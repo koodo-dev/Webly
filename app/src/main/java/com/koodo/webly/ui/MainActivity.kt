@@ -27,6 +27,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -34,7 +35,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.koodo.webly.R
 import com.koodo.webly.data.ActivityLog
@@ -117,6 +120,14 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val theme by settings.theme.collectAsStateWithLifecycle()
             WeblyTheme(theme) {
+                val lightSurface = MaterialTheme.colorScheme.background.luminance() > 0.5f
+                val useDarkSystemIcons = !locked && (showSplash || lightSurface)
+                SideEffect {
+                    WindowCompat.getInsetsController(window, window.decorView).apply {
+                        isAppearanceLightStatusBars = useDarkSystemIcons
+                        isAppearanceLightNavigationBars = useDarkSystemIcons
+                    }
+                }
                 if (locked) {
                     BackHandler { moveTaskToBack(true) }
                     AndroidView(

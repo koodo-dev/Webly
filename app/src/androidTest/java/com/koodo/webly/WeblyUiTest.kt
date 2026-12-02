@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToLog
+import androidx.core.view.WindowCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
@@ -226,6 +227,9 @@ class WeblyUiTest {
                     scenario.onActivity { a ->
                         label = a.getString(R.string.add_site)
                         rtl = a.resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
+                        val bars = WindowCompat.getInsetsController(a.window, a.window.decorView)
+                        assertFalse("Dark status bar icons on the dark theme", bars.isAppearanceLightStatusBars)
+                        assertFalse("Dark navigation bar icons on the dark theme", bars.isAppearanceLightNavigationBars)
                     }
                     assertEquals("إضافة موقع", label)
                     assertTrue("Layout is not right-to-left", rtl)
