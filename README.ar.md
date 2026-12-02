@@ -35,7 +35,7 @@
 
 <h2>البناء من المصدر</h2>
 
-<p>ثبّت JDK 17 وAndroid SDK مع <code>platforms;android-37.0</code> و<code>build-tools;37.0.0</code> و<code>platform-tools</code>، ثم نفّذ الأمر التالي:</p>
+<p>ثبّت JDK 17 وAndroid SDK مع <code>platforms;android-37.0</code> و<code>build-tools;37.0.0</code> و<code>platform-tools</code>، ثم نفّذ أمر البناء.</p>
 
 <pre dir="ltr"><code>./gradlew testDebugUnitTest :app:assembleDebug</code></pre>
 

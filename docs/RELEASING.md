@@ -37,8 +37,8 @@ For the web form, run `base64 < "$key_dir/webly-release.p12" | tr -d '\r\n'` in 
 
 If needed, create an empty public `webly` repository in the intended GitHub account. In an existing private destination, use **Settings > General > Danger Zone > Change repository visibility** to make it public. Use this description and the listed topics in **About**.
 
-- Description: Build standalone Android apps from websites, directly on your device.
-- Topics: `android`, `apk`, `web-to-app`, `kotlin`, `jetpack-compose`, `webview`.
+- Set the description to “Build standalone Android apps from websites, directly on your device.”
+- Add `android`, `apk`, `web-to-app`, `kotlin`, `jetpack-compose`, `webview`.
 
 Use `git remote -v` to confirm that `origin` points at the new repository. If it has no remote, add it. Push `main` if it has not already been published.
 
@@ -54,4 +54,26 @@ git tag -a v1.0.0 -m 'Webly v1.0.0'
 git push origin v1.0.0
 ```
 
-The workflow checks the tag, signs and verifies the APK, runs Android tests, and attaches the APK and its checksum to GitHub Releases. If a tag already exists and its build failed because the secrets were missing, add the secrets and rerun the workflow for that tag. For a manual release using the same key, sign with the keystore locally, verify with Android SDK `apksigner`, and attach both files to the release for the existing tag.
+The workflow checks the tag, signs and verifies the APK, runs Android tests, and attaches the APK and its checksum to GitHub Releases. If a draft for that version already exists, the workflow attaches both files and publishes it. If a tag already exists and its build failed because the secrets were missing, add the secrets and rerun the workflow for that tag.
+
+## Build and attach the APK manually
+
+From the repository root, use the same keystore you saved for GitHub Actions. Use Bash for the password prompt below. The password is not echoed.
+
+```sh
+export WEBLY_KEYSTORE_FILE="$key_dir/webly-release.p12"
+export WEBLY_KEY_ALIAS=webly-release
+read -r -s -p 'Keystore password: ' WEBLY_KEYSTORE_PASSWORD
+printf '\n'
+export WEBLY_KEYSTORE_PASSWORD
+export WEBLY_KEY_PASSWORD="$WEBLY_KEYSTORE_PASSWORD"
+./gradlew :app:assembleRelease -PbuildNumber=1 --no-build-cache
+unset WEBLY_KEYSTORE_FILE WEBLY_KEYSTORE_PASSWORD WEBLY_KEY_ALIAS WEBLY_KEY_PASSWORD
+
+mkdir -p apks/release
+cp app/build/outputs/apk/release/app-release.apk apks/release/Webly-v1.0.0.apk
+"$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose apks/release/Webly-v1.0.0.apk
+(cd apks/release && sha256sum Webly-v1.0.0.apk > Webly-v1.0.0.apk.sha256)
+```
+
+On macOS, use `shasum -a 256` in place of `sha256sum`. Open the draft under **Releases**, choose tag `v1.0.0` and the intended commit, then attach the APK and checksum. Use [the prepared notes](releases/v1.0.0.md), verify the assets, and publish. For later manual builds use a build number greater than the one last released.
