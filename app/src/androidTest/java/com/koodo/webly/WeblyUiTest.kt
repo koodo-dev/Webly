@@ -23,15 +23,19 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.koodo.webly.TestUtils.context
 import com.koodo.webly.TestUtils.instrumentation
+import com.koodo.webly.apk.SigningKey
 import com.koodo.webly.apk.SiteAppBuilder
 import com.koodo.webly.data.ActivityLog
 import com.koodo.webly.data.AppSettings
+import com.koodo.webly.data.Backup
+import com.koodo.webly.data.LogEvent
 import com.koodo.webly.data.Site
 import com.koodo.webly.data.SiteRepository
 import com.koodo.webly.lock.LockManager
 import com.koodo.webly.ui.MainActivity
 import org.json.JSONObject
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -41,6 +45,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
+import java.io.ByteArrayOutputStream
 import java.io.File
 
 @OptIn(ExperimentalTestApi::class)
@@ -278,6 +283,34 @@ class WeblyUiTest {
             assertFalse(repo.get(site.id)!!.needsRebuild)
         } finally {
             TestUtils.shell("pm uninstall $pkg")
+        }
+    }
+
+    @Test fun t7_backupRestoresGeneratedAppSigningIdentity() {
+        val site = Site(id = repo.newId(), name = "Example App", url = "https://example.com")
+        repo.upsert(site)
+        val directory = File(context.cacheDir, "backup-test").apply { mkdirs() }
+        val original = File(directory, "original.zip")
+        val restored = File(directory, "restored.zip")
+        val entry = SiteAppBuilder.KEY_FILE
+        try {
+            val certificate = SigningKey.loadOrCreate(original).certificate.encoded
+            val backup = ByteArrayOutputStream()
+            Backup.export(repo, backup, mapOf(entry to original))
+            repo.clearAll()
+            assertEquals(1, Backup.import(repo, backup.toByteArray().inputStream(), mapOf(entry to restored)))
+            assertEquals(site, repo.get(site.id))
+            assertArrayEquals(certificate, SigningKey.loadOrCreate(restored).certificate.encoded)
+        } finally {
+            directory.deleteRecursively()
+        }
+
+        ActivityLog.get(context).add(LogEvent.IMPORTED, site.name)
+        launchManager().use {
+            waitForText(site.name)
+            compose.onNodeWithTag("open_log").performClick()
+            waitForText(str(R.string.log_imported, site.name))
+            TestUtils.screenshot("14_activity_log")
         }
     }
 }
