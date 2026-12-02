@@ -49,6 +49,7 @@ class LockView(
     private val fontBold: Typeface? = runCatching { ResourcesCompat.getFont(activity, R.font.cairo_bold) }.getOrNull()
     private val entered = StringBuilder()
     private var firstEntry: String? = null
+    private var finishing = false
     private val dots = LinearLayout(activity).apply { gravity = Gravity.CENTER }
     private val message = TextView(activity)
     private val handler = Handler(Looper.getMainLooper())
@@ -257,14 +258,15 @@ class LockView(
     }
 
     private fun digit(d: String) {
-        if (lock.lockoutRemainingMs() > 0) return
+        if (finishing || lock.lockoutRemainingMs() > 0) return
         if (entered.length < LockManager.MAX_PIN) entered.append(d)
         refreshDots()
         // Unlock as soon as the PIN reaches its stored length (no OK needed).
-        if (mode == Mode.UNLOCK && entered.length == lock.storedLength()) handler.postDelayed({ submit() }, 120)
+        if (mode == Mode.UNLOCK && entered.length == lock.storedLength()) submit()
     }
 
     private fun submit() {
+        if (finishing) return
         val pin = entered.toString()
         when (mode) {
             Mode.UNLOCK -> {
@@ -292,6 +294,8 @@ class LockView(
     }
 
     private fun finish(ok: Boolean) {
+        if (finishing) return
+        finishing = true
         handler.removeCallbacksAndMessages(null)
         animate().alpha(0f).setDuration(160).withEndAction { onDone(ok) }.start()
     }
@@ -300,7 +304,7 @@ class LockView(
         BiometricManager.from(context).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS
 
     fun showBiometric() {
-        if (mode != Mode.UNLOCK || !biometricAvailable() || lock.lockoutRemainingMs() > 0) return
+        if (finishing || mode != Mode.UNLOCK || !biometricAvailable() || lock.lockoutRemainingMs() > 0) return
         val prompt = BiometricPrompt(activity, ContextCompat.getMainExecutor(context), object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                 lock.markUnlocked()
