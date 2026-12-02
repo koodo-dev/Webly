@@ -37,6 +37,9 @@
   <img src="docs/screenshots/editor.png" width="220" alt="محرّر الموقع">
   <img src="docs/screenshots/splash.png" width="220" alt="شاشة البداية">
 </p>
+<p>
+  <img src="docs/screenshots/editor-ar-dark.png" width="220" alt="محرّر الموقع بالعربية في الوضع الداكن">
+</p>
 <!-- end screenshots -->
 
 <h2>البناء من المصدر</h2>
