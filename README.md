@@ -26,14 +26,27 @@ Webly gives site owners and Android users a way to package a website as a standa
 ## Screenshots
 
 <!-- screenshots -->
-<p>
-  <img src="docs/screenshots/dashboard.png" width="220" alt="Dashboard">
-  <img src="docs/screenshots/editor.png" width="220" alt="Site editor">
-  <img src="docs/screenshots/splash.png" width="220" alt="Launch screen">
-</p>
-<p>
-  <img src="docs/screenshots/editor-ar-dark.png" width="220" alt="Arabic site editor in dark mode">
-</p>
+<table>
+  <tr><th>Sites dashboard</th><th>Site setup</th></tr>
+  <tr>
+    <td><img src="docs/screenshots/dashboard.png" width="245" alt="Sites dashboard"></td>
+    <td><img src="docs/screenshots/editor.png" width="245" alt="Site setup"></td>
+  </tr>
+</table>
+<table>
+  <tr><th>Arabic dashboard in dark mode</th><th>Icon options in Arabic</th></tr>
+  <tr>
+    <td><img src="docs/screenshots/dashboard-ar-dark.png" width="245" alt="Arabic dashboard in dark mode"></td>
+    <td><img src="docs/screenshots/icon-options-ar.png" width="245" alt="Icon options in Arabic"></td>
+  </tr>
+</table>
+<table>
+  <tr><th>Appearance and language settings</th><th>Activity log</th></tr>
+  <tr>
+    <td><img src="docs/screenshots/settings.png" width="245" alt="Appearance and language settings"></td>
+    <td><img src="docs/screenshots/activity.png" width="245" alt="Activity log"></td>
+  </tr>
+</table>
 <!-- end screenshots -->
 
 ## Build from source

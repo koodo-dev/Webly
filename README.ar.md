@@ -32,14 +32,27 @@
 <h2>لقطات الشاشة</h2>
 
 <!-- screenshots -->
-<p>
-  <img src="docs/screenshots/dashboard.png" width="220" alt="الرئيسية">
-  <img src="docs/screenshots/editor.png" width="220" alt="محرّر الموقع">
-  <img src="docs/screenshots/splash.png" width="220" alt="شاشة البداية">
-</p>
-<p>
-  <img src="docs/screenshots/editor-ar-dark.png" width="220" alt="محرّر الموقع بالعربية في الوضع الداكن">
-</p>
+<table>
+  <tr><th>الرئيسية وشبكة المواقع</th><th>إضافة موقع</th></tr>
+  <tr>
+    <td><img src="docs/screenshots/dashboard.png" width="245" alt="الرئيسية وشبكة المواقع"></td>
+    <td><img src="docs/screenshots/editor.png" width="245" alt="إضافة موقع"></td>
+  </tr>
+</table>
+<table>
+  <tr><th>الرئيسية بالعربية والوضع الداكن</th><th>خيارات الأيقونة بالعربية</th></tr>
+  <tr>
+    <td><img src="docs/screenshots/dashboard-ar-dark.png" width="245" alt="الرئيسية بالعربية والوضع الداكن"></td>
+    <td><img src="docs/screenshots/icon-options-ar.png" width="245" alt="خيارات الأيقونة بالعربية"></td>
+  </tr>
+</table>
+<table>
+  <tr><th>إعدادات المظهر واللغة</th><th>سجل النشاط</th></tr>
+  <tr>
+    <td><img src="docs/screenshots/settings.png" width="245" alt="إعدادات المظهر واللغة"></td>
+    <td><img src="docs/screenshots/activity.png" width="245" alt="سجل النشاط"></td>
+  </tr>
+</table>
 <!-- end screenshots -->
 
 <h2>البناء من المصدر</h2>
@@ -52,6 +65,6 @@
 
 <h2>by Koodo</h2>
 
-<p>طوّرت Koodo تطبيق Webly ونشرته بموجب <a href="LICENSE">ترخيص MIT</a>. يتوفر خطا <a href="fonts/Cairo-OFL.txt">القاهرة</a> و<a href="fonts/Tajawal-OFL.txt">Tajawal</a> بموجب ترخيص SIL Open Font، وتتوفر <a href="licenses/Material-Icons.txt">أيقونات Material</a> بموجب Apache 2.0.</p>
+<p>طوّرت Koodo تطبيق Webly وأتاحته بموجب <a href="LICENSE">ترخيص MIT</a>. يتوفر خطا <a href="fonts/Cairo-OFL.txt">القاهرة</a> و<a href="fonts/Tajawal-OFL.txt">Tajawal</a> بموجب ترخيص SIL Open Font، وتتوفر <a href="licenses/Material-Icons.txt">أيقونات Material</a> بموجب Apache 2.0.</p>
 
 </div>
