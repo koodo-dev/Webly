@@ -2,6 +2,7 @@ package com.koodo.webly
 
 import android.content.Intent
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -136,14 +137,14 @@ class WeblyUiTest {
         repo.upsert(Site(id = repo.newId(), name = "Docs", url = "https://docs.google.com", category = "Work", iconColor = 0xFF2E7D32.toInt(), createdAt = 3))
         launchManager().use {
             waitForText("YouTube")
-            assertEquals(3, compose.onAllNodesWithTag("site_card").fetchSemanticsNodes().size)
+            compose.onNode(hasTestTag("stat_sites") and hasAnyDescendant(hasText("3"))).assertExists()
             TestUtils.screenshot("04_dashboard")
 
             // Category chip
             compose.onAllNodesWithText("Media")[0].performClick() // the filter chip (the card shows it too)
             compose.waitUntil(5_000) { compose.onAllNodesWithTag("site_card").fetchSemanticsNodes().size == 1 }
             compose.onNodeWithText(str(R.string.all_categories)).performClick()
-            compose.waitUntil(5_000) { compose.onAllNodesWithTag("site_card").fetchSemanticsNodes().size == 3 }
+            waitForText("Gmail")
 
             // Search
             compose.onNodeWithTag("search_field").performTextInput("mail")

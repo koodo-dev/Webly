@@ -35,7 +35,9 @@ run_tests() { # $1 app pkg, $2 test pkg, $3 output name
   adb logcat -c
   adb shell am instrument -w "$2/androidx.test.runner.AndroidJUnitRunner" | tee "$OUT/instrumentation-$3.txt"
   adb logcat -d > "$OUT/logcat-$3.txt"
-  adb pull "/sdcard/Android/data/$1/files/screenshots/." "$OUT/screenshots/" || true
+  if ! adb pull "/sdcard/Android/data/$1/files/screenshots/." "$OUT/screenshots/"; then
+    adb exec-out run-as "$1" tar -cf - -C files/screenshots . | tar -xf - -C "$OUT/screenshots" || true
+  fi
   grep -q "^OK (" "$OUT/instrumentation-$3.txt"
 }
 

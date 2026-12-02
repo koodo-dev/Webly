@@ -26,6 +26,12 @@ Webly gives site owners and Android users a way to package a website as a standa
 ## Screenshots
 
 <!-- screenshots -->
+<p>
+  <img src="docs/screenshots/dashboard.png" width="220" alt="Dashboard">
+  <img src="docs/screenshots/editor.png" width="220" alt="Site editor">
+  <img src="docs/screenshots/splash.png" width="220" alt="Launch screen">
+</p>
+<!-- end screenshots -->
 
 ## Build from source
 

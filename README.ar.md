@@ -32,6 +32,12 @@
 <h2>لقطات الشاشة</h2>
 
 <!-- screenshots -->
+<p>
+  <img src="docs/screenshots/dashboard.png" width="220" alt="الرئيسية">
+  <img src="docs/screenshots/editor.png" width="220" alt="محرّر الموقع">
+  <img src="docs/screenshots/splash.png" width="220" alt="شاشة البداية">
+</p>
+<!-- end screenshots -->
 
 <h2>البناء من المصدر</h2>
 
