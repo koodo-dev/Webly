@@ -45,15 +45,15 @@ class LockView(
 
     enum class Mode { SET, UNLOCK }
 
-    private val font: Typeface? = runCatching { ResourcesCompat.getFont(activity, R.font.cairo) }.getOrNull()
-    private val fontBold: Typeface? = runCatching { ResourcesCompat.getFont(activity, R.font.cairo_bold) }.getOrNull()
+    private val font: Typeface? = runCatching { ResourcesCompat.getFont(activity, R.font.webly_body_font) }.getOrNull()
+    private val fontBold: Typeface? = runCatching { ResourcesCompat.getFont(activity, R.font.webly_title_font) }.getOrNull()
     private val entered = StringBuilder()
     private var firstEntry: String? = null
     private var finishing = false
     private val dots = LinearLayout(activity).apply { gravity = Gravity.CENTER }
     private val message = TextView(activity)
     private val handler = Handler(Looper.getMainLooper())
-    private val dark = ColorUtils.blendARGB(accent, Color.BLACK, 0.62f)
+    private val dark = context.getColor(R.color.lock_background)
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
@@ -73,7 +73,7 @@ class LockView(
         val ring = FrameLayout(activity).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(ColorUtils.setAlphaComponent(Color.WHITE, 26))
+                setColor(ColorUtils.setAlphaComponent(accent, 100))
                 setStroke(dp(1), ColorUtils.setAlphaComponent(Color.WHITE, 60))
             }
         }
@@ -149,7 +149,7 @@ class LockView(
     }
 
     private fun error(text: String) {
-        message.setTextColor(0xFFFFB4BC.toInt())
+        message.setTextColor(context.getColor(R.color.lock_error))
         message.text = text
         performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         refreshDots(error = true)
@@ -171,7 +171,7 @@ class LockView(
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
                     when {
-                        error -> setColor(0xFFFF8A94.toInt())
+                        error -> setColor(context.getColor(R.color.lock_error))
                         filled -> setColor(Color.WHITE)
                         else -> { setColor(ColorUtils.setAlphaComponent(Color.WHITE, 30)); setStroke(dp(2), ColorUtils.setAlphaComponent(Color.WHITE, 140)) }
                     }

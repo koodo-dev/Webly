@@ -29,39 +29,41 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.TopAppBarDefaults
 import com.koodo.webly.data.UrlUtils
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Sort
-import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material.icons.filled.ContentPaste
-import androidx.compose.material.icons.filled.NetworkCheck
-import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Android
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Sort
+import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.outlined.ContentPaste
+import androidx.compose.material.icons.outlined.NetworkCheck
+import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -168,28 +170,27 @@ fun SitesScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Surface(shape = WeblyDesign.pill, color = WeblyDesign.wordmarkBackground) {
-                        Image(
-                            painterResource(R.drawable.webly_wordmark),
-                            contentDescription = stringResource(R.string.app_name),
-                            modifier = Modifier.width(WeblyDesign.wordmarkWidth).padding(horizontal = WeblyDesign.gap, vertical = WeblyDesign.small),
-                        )
-                    }
+                    Image(
+                        painter = painterResource(R.drawable.webly_wordmark),
+                        contentDescription = stringResource(R.string.app_name),
+                        modifier = Modifier.width(WeblyDesign.wordmarkWidth),
+                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
+                    )
                 },
                 actions = {
-                    if (onLockNow != null) IconButton(onClick = onLockNow) { Icon(Icons.Default.Lock, stringResource(R.string.lock_now)) }
+                    if (onLockNow != null) IconButton(onClick = onLockNow) { Icon(Icons.Outlined.Lock, stringResource(R.string.lock_now)) }
                     Box {
-                        IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.more_options)) }
+                        IconButton(onClick = { menuOpen = true }) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_options)) }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.update_all, outdated.size)) },
-                                leadingIcon = { Icon(Icons.Default.SystemUpdate, null) },
+                                leadingIcon = { Icon(Icons.Outlined.SystemUpdate, null) },
                                 enabled = outdated.isNotEmpty(),
                                 onClick = { menuOpen = false; apkBuilder.startBatch(outdated) },
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.check_sites)) },
-                                leadingIcon = { Icon(Icons.Default.NetworkCheck, null) },
+                                leadingIcon = { Icon(Icons.Outlined.NetworkCheck, null) },
                                 onClick = {
                                     menuOpen = false
                                     health = sites.associate { it.id to null }
@@ -201,7 +202,7 @@ fun SitesScreen(
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.import_from_clipboard)) },
-                                leadingIcon = { Icon(Icons.Default.ContentPaste, null) },
+                                leadingIcon = { Icon(Icons.Outlined.ContentPaste, null) },
                                 onClick = {
                                     menuOpen = false
                                     val text = (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
@@ -218,7 +219,7 @@ fun SitesScreen(
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.activity_log)) },
-                                leadingIcon = { Icon(Icons.Default.History, null) },
+                                leadingIcon = { Icon(Icons.Outlined.History, null) },
                                 onClick = { menuOpen = false; onLog() },
                             )
                         }
@@ -240,34 +241,28 @@ fun SitesScreen(
             horizontalArrangement = Arrangement.spacedBy(WeblyDesign.gap),
             verticalArrangement = Arrangement.spacedBy(WeblyDesign.gap),
         ) {
-            item(key = "stats", span = { GridItemSpan(maxLineSpan) }) {
-                Column(verticalArrangement = Arrangement.spacedBy(WeblyDesign.tile)) {
-                    Column {
-                        Text(stringResource(R.string.dashboard_title), style = MaterialTheme.typography.headlineLarge)
-                        Text(
-                            stringResource(R.string.dashboard_subtitle),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Summary(
-                        total = sites.size,
-                        installed = installed.values.count { it != null },
-                        updates = outdated.size,
-                        onUpdates = { apkBuilder.startBatch(outdated) },
-                    )
-                    androidx.compose.material3.Button(
-                        onClick = onAdd,
-                        shape = WeblyDesign.pill,
-                        colors = weblyActionColors(),
-                        border = BorderStroke(WeblyDesign.hairline, MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier.fillMaxWidth().height(WeblyDesign.action).testTag("add_site"),
-                    ) {
-                        Icon(Icons.Default.Add, null)
-                        Spacer(Modifier.width(WeblyDesign.small))
-                        Text(stringResource(R.string.add_site))
-                    }
+            item(key = "overview", span = { GridItemSpan(maxLineSpan) }) {
+                Text(stringResource(R.string.dashboard_title), style = MaterialTheme.typography.headlineLarge)
+            }
+            item(key = "add", span = { GridItemSpan(maxLineSpan) }) {
+                androidx.compose.material3.Button(
+                    onClick = onAdd,
+                    shape = MaterialTheme.shapes.medium,
+                    colors = weblyActionColors(),
+                    modifier = Modifier.fillMaxWidth().height(WeblyDesign.action).testTag("add_site"),
+                ) {
+                    Icon(Icons.Outlined.Add, null)
+                    Spacer(Modifier.width(WeblyDesign.small))
+                    Text(stringResource(R.string.add_site))
                 }
+            }
+            item(key = "stats", span = { GridItemSpan(maxLineSpan) }) {
+                Summary(
+                    total = sites.size,
+                    installed = installed.values.count { it != null },
+                    updates = outdated.size,
+                    onUpdates = { apkBuilder.startBatch(outdated) },
+                )
             }
             item(key = "heading", span = { GridItemSpan(maxLineSpan) }) {
                 Text(
@@ -287,7 +282,7 @@ fun SitesScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(WeblyDesign.small),
                         ) {
-                            IconBubble(Icons.Default.Public, size = 52)
+                            IconBubble(Icons.Outlined.Public, size = 52)
                             Text(stringResource(R.string.empty_title), style = MaterialTheme.typography.titleMedium)
                             Text(
                                 stringResource(R.string.empty_message),
@@ -306,8 +301,8 @@ fun SitesScreen(
                     onValueChange = { query = it },
                     singleLine = true,
                     placeholder = { Text(stringResource(R.string.search_sites)) },
-                    leadingIcon = { Icon(Icons.Default.Search, null) },
-                    trailingIcon = if (query.isNotEmpty()) ({ IconButton(onClick = { query = "" }) { Icon(Icons.Default.Close, stringResource(R.string.close)) } }) else null,
+                    leadingIcon = { Icon(Icons.Outlined.Search, null) },
+                    trailingIcon = if (query.isNotEmpty()) ({ IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, stringResource(R.string.close)) } }) else null,
                     shape = WeblyDesign.pill,
                     colors = OutlinedTextFieldDefaults.colors(
                         unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -329,7 +324,7 @@ fun SitesScreen(
                             shape = WeblyDesign.pill,
                             onClick = { sortOpen = true },
                             label = { Text(sortLabel(sort)) },
-                            leadingIcon = { Icon(Icons.Default.Sort, null, Modifier.size(WeblyDesign.compactIcon)) },
+                            leadingIcon = { Icon(Icons.Outlined.Sort, null, Modifier.size(WeblyDesign.compactIcon)) },
                         )
                         DropdownMenu(expanded = sortOpen, onDismissRequest = { sortOpen = false }) {
                             SortMode.entries.forEach { m ->
@@ -397,7 +392,7 @@ fun SitesScreen(
                             when {
                                 r == null -> CircularProgressIndicator(Modifier.size(WeblyDesign.compactIcon), strokeWidth = 2.dp)
                                 r.ok -> Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.CheckCircle, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(WeblyDesign.tile))
+                                    Icon(Icons.Outlined.CheckCircle, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(WeblyDesign.tile))
                                     Spacer(Modifier.width(WeblyDesign.small))
                                     Text("${r.code} · ${r.millis} ms", color = MaterialTheme.colorScheme.tertiary)
                                 }
@@ -432,15 +427,18 @@ fun SitesScreen(
 @Composable
 private fun Summary(total: Int, installed: Int, updates: Int, onUpdates: () -> Unit) {
     Surface(
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.primaryContainer,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(WeblyDesign.hairline, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(WeblyDesign.gap),
-            horizontalArrangement = Arrangement.spacedBy(WeblyDesign.small),
+            Modifier.fillMaxWidth().padding(vertical = WeblyDesign.small),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             SummaryStat(R.string.stat_sites, total, Modifier.weight(1f).testTag("stat_sites"))
+            VerticalDivider(Modifier.height(WeblyDesign.section), color = MaterialTheme.colorScheme.outlineVariant)
             SummaryStat(R.string.stat_installed, installed, Modifier.weight(1f).testTag("stat_installed"))
+            VerticalDivider(Modifier.height(WeblyDesign.section), color = MaterialTheme.colorScheme.outlineVariant)
             SummaryStat(
                 R.string.stat_updates,
                 updates,
@@ -455,11 +453,11 @@ private fun Summary(total: Int, installed: Int, updates: Int, onUpdates: () -> U
 private fun SummaryStat(label: Int, value: Int, modifier: Modifier, onClick: (() -> Unit)? = null) {
     val action = if (onClick == null) Modifier else Modifier.clickable(onClick = onClick)
     Column(
-        modifier.clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainerLowest)
+        modifier.clip(MaterialTheme.shapes.medium)
             .then(action).padding(vertical = WeblyDesign.small, horizontal = WeblyDesign.small),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(value.toString(), style = MaterialTheme.typography.headlineSmall)
+        Text(value.toString(), style = MaterialTheme.typography.titleLarge)
         Text(
             stringResource(label),
             style = MaterialTheme.typography.labelSmall,
@@ -580,30 +578,30 @@ private fun SiteCard(
                 SiteIcon(rememberSiteIcon(repo, site), 44)
                 Spacer(Modifier.weight(1f))
                 if (site.lockEnabled) {
-                    Icon(Icons.Default.Lock, stringResource(R.string.lock_enabled), Modifier.size(WeblyDesign.tile))
+                    Icon(Icons.Outlined.Lock, stringResource(R.string.lock_enabled), Modifier.size(WeblyDesign.tile))
                 }
                 Box {
                     IconButton(onClick = { menu = true }) {
-                        Icon(Icons.Default.MoreVert, stringResource(R.string.more_options))
+                        Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_options))
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.edit)) }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { menu = false; onEdit() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.edit)) }, leadingIcon = { Icon(Icons.Outlined.Edit, null) }, onClick = { menu = false; onEdit() })
                         DropdownMenuItem(
                             text = { Text(stringResource(if (isInstalled) R.string.update_apk else R.string.build_apk)) },
-                            leadingIcon = { Icon(Icons.Default.Android, null) },
+                            leadingIcon = { Icon(Icons.Outlined.Android, null) },
                             onClick = { menu = false; onBuild() },
                         )
-                        DropdownMenuItem(text = { Text(stringResource(R.string.duplicate)) }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onDuplicate() })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.share_settings)) }, leadingIcon = { Icon(Icons.Default.Share, null) }, onClick = { menu = false; onShare() })
-                        if (canMove && canMoveUp) DropdownMenuItem(text = { Text(stringResource(R.string.move_up)) }, leadingIcon = { Icon(Icons.Default.KeyboardArrowUp, null) }, onClick = { menu = false; onMove(-1) })
-                        if (canMove && canMoveDown) DropdownMenuItem(text = { Text(stringResource(R.string.move_down)) }, leadingIcon = { Icon(Icons.Default.KeyboardArrowDown, null) }, onClick = { menu = false; onMove(1) })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.duplicate)) }, leadingIcon = { Icon(Icons.Outlined.ContentCopy, null) }, onClick = { menu = false; onDuplicate() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.share_settings)) }, leadingIcon = { Icon(Icons.Outlined.Share, null) }, onClick = { menu = false; onShare() })
+                        if (canMove && canMoveUp) DropdownMenuItem(text = { Text(stringResource(R.string.move_up)) }, leadingIcon = { Icon(Icons.Outlined.KeyboardArrowUp, null) }, onClick = { menu = false; onMove(-1) })
+                        if (canMove && canMoveDown) DropdownMenuItem(text = { Text(stringResource(R.string.move_down)) }, leadingIcon = { Icon(Icons.Outlined.KeyboardArrowDown, null) }, onClick = { menu = false; onMove(1) })
                         if (isInstalled) {
                             HorizontalDivider()
-                            DropdownMenuItem(text = { Text(stringResource(R.string.app_info)) }, leadingIcon = { Icon(Icons.Default.Info, null) }, onClick = { menu = false; onAppInfo() })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.uninstall_app)) }, leadingIcon = { Icon(Icons.Default.DeleteForever, null) }, onClick = { menu = false; onUninstall() })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.app_info)) }, leadingIcon = { Icon(Icons.Outlined.Info, null) }, onClick = { menu = false; onAppInfo() })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.uninstall_app)) }, leadingIcon = { Icon(Icons.Outlined.DeleteForever, null) }, onClick = { menu = false; onUninstall() })
                         }
                         HorizontalDivider()
-                        DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, leadingIcon = { Icon(Icons.Default.Delete, null) }, onClick = { menu = false; onDelete() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, leadingIcon = { Icon(Icons.Outlined.Delete, null) }, onClick = { menu = false; onDelete() })
                     }
                 }
             }
@@ -619,7 +617,7 @@ private fun SiteCard(
             if (site.category.isNotBlank()) Pill(site.category, MaterialTheme.colorScheme.secondary)
             if (isInstalled) {
                 FilledTonalIconButton(onClick = onOpenApp) {
-                    Icon(Icons.Default.PlayArrow, stringResource(R.string.open_app))
+                    Icon(Icons.Outlined.PlayArrow, stringResource(R.string.open_app))
                 }
             }
         }

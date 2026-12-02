@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="webly_body_font" type="font">@font/cairo</item>
+    <item name="webly_title_font" type="font">@font/cairo_bold</item>
+</resources>

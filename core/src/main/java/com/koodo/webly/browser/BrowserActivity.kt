@@ -380,7 +380,7 @@ class BrowserActivity : AppCompatActivity() {
 
     private fun accentColor(): Int = site.themeColor or 0xFF000000.toInt()
 
-    private val cairo by lazy { runCatching { androidx.core.content.res.ResourcesCompat.getFont(this, R.font.cairo) }.getOrNull() }
+    private val interfaceFont by lazy { runCatching { androidx.core.content.res.ResourcesCompat.getFont(this, R.font.webly_body_font) }.getOrNull() }
 
     private fun buildOfflineView(): LinearLayout {
         val bg = if (isNightTheme()) 0xFF121212.toInt() else Color.WHITE
@@ -399,7 +399,7 @@ class BrowserActivity : AppCompatActivity() {
             }, LinearLayout.LayoutParams(dp(72), dp(72)))
             addView(TextView(context).apply {
                 setText(R.string.offline_title)
-                typeface = cairo?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) }
+                typeface = interfaceFont?.let { android.graphics.Typeface.create(it, android.graphics.Typeface.BOLD) }
                 textSize = 22f
                 setTextColor(fg)
                 gravity = Gravity.CENTER
@@ -407,7 +407,7 @@ class BrowserActivity : AppCompatActivity() {
             })
             offlineMessage = TextView(context).apply {
                 setText(R.string.offline_message)
-                typeface = cairo
+                typeface = interfaceFont
                 textSize = 15f
                 setTextColor(ColorUtils.setAlphaComponent(fg, 180))
                 gravity = Gravity.CENTER
@@ -416,7 +416,7 @@ class BrowserActivity : AppCompatActivity() {
             addView(Button(context).apply {
                 id = R.id.offline_retry
                 setText(R.string.retry)
-                typeface = cairo
+                typeface = interfaceFont
                 isAllCaps = false
                 textSize = 16f
                 background = GradientDrawable().apply { cornerRadius = dp(24).toFloat(); setColor(accentColor()) }

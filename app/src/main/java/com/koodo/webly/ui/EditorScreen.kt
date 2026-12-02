@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,9 +21,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.FilledTonalIconButton
@@ -31,7 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -56,6 +58,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -100,7 +104,7 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
     val existing = remember(siteId) { repo.get(siteId) }
     val isNew = existing == null
     var draft by remember(siteId) {
-        mutableStateOf(existing ?: Site(id = repo.newId(), name = "", url = "", iconColor = PALETTE.random(), themeColor = Site.DEFAULT_COLOR, createdAt = System.currentTimeMillis()))
+        mutableStateOf(existing ?: Site(id = repo.newId(), name = "", url = "", iconColor = PALETTE.first(), themeColor = Site.DEFAULT_COLOR, createdAt = System.currentTimeMillis()))
     }
     var urlText by remember(siteId) { mutableStateOf(draft.url) }
     var urlError by remember { mutableStateOf(false) }
@@ -159,7 +163,8 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
     }
 
     val letterPreview = remember(draft.name, urlText, draft.iconColor) {
-        IconStore.letterIcon(draft.name.ifBlank { UrlUtils.host(urlText) ?: urlText }, draft.iconColor, 192)
+        val label = draft.name.ifBlank { UrlUtils.host(urlText) ?: urlText }
+        label.takeIf { it.isNotBlank() }?.let { IconStore.letterIcon(it, draft.iconColor, 192) }
     }
     val storedPreview = rememberSiteIcon(repo, draft, 192)
     val previewIcon: Bitmap? = pendingIcon ?: if (draft.iconType == IconType.LETTER) letterPreview else storedPreview
@@ -169,7 +174,7 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
             TopAppBar(
                 title = { Text(stringResource(if (isNew) R.string.add_site else R.string.edit_site), style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
-                    IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
+                    IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
                 },
                 actions = {
                     Button(
@@ -178,7 +183,7 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
                         modifier = Modifier.padding(end = WeblyDesign.small).testTag("save_site"),
                         contentPadding = PaddingValues(horizontal = 18.dp),
                     ) {
-                        Icon(Icons.Default.Check, null, Modifier.size(WeblyDesign.compactIcon)); Spacer(Modifier.width(6.dp))
+                        Icon(Icons.Outlined.Check, null, Modifier.size(WeblyDesign.compactIcon)); Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.save))
                     }
                 },
@@ -234,7 +239,7 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
                         supportingText = if (urlError) ({ Text(stringResource(R.string.invalid_url)) }) else null,
                         singleLine = true,
                         shape = MaterialTheme.shapes.medium,
-                        leadingIcon = { Icon(Icons.Default.Public, null) },
+                        leadingIcon = { Icon(Icons.Outlined.Public, null) },
                         textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                         modifier = Modifier.fillMaxWidth().testTag("field_url"),
@@ -247,7 +252,7 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
                         placeholder = { Text(stringResource(R.string.category_hint)) },
                         singleLine = true,
                         shape = MaterialTheme.shapes.medium,
-                        leadingIcon = { Icon(Icons.Default.Label, null) },
+                        leadingIcon = { Icon(Icons.Outlined.Label, null) },
                         modifier = Modifier.fillMaxWidth().testTag("field_category"),
                     )
                     if (allCategories.isNotEmpty()) {
@@ -257,46 +262,6 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
                         ) {
                             allCategories.forEach { c -> SuggestionChip(onClick = { draft = draft.copy(category = c) }, label = { Text(c) }) }
                         }
-                    }
-                    androidx.compose.material3.HorizontalDivider(
-                        modifier = Modifier.padding(vertical = WeblyDesign.tile),
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                    )
-                    SiteIcon(previewIcon, 64)
-                    Spacer(Modifier.size(WeblyDesign.gap))
-                    Row(horizontalArrangement = Arrangement.spacedBy(WeblyDesign.small)) {
-                        FilledTonalIconButton(onClick = {
-                            iconTouched = true
-                            picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                        }) { Icon(Icons.Default.Image, stringResource(R.string.icon_gallery)) }
-                        FilledTonalIconButton(enabled = !fetching, onClick = {
-                            val url = UrlUtils.normalize(urlText)
-                            if (url == null) { urlError = true; return@FilledTonalIconButton }
-                            iconTouched = true
-                            fetching = true
-                            scope.launch {
-                                val bmp = withContext(Dispatchers.IO) { FaviconFetcher.fetch(url) }
-                                fetching = false
-                                if (bmp != null) pendingIcon = IconStore.squareCrop(bmp, IconStore.SIZE)
-                                else snackbar.showSnackbar(context.getString(R.string.icon_fetch_failed))
-                            }
-                        }) {
-                            if (fetching) CircularProgressIndicator(Modifier.size(WeblyDesign.compactIcon), strokeWidth = 2.dp)
-                            else Icon(Icons.Default.CloudDownload, stringResource(R.string.icon_fetch))
-                        }
-                        FilledTonalIconButton(onClick = { iconTouched = true; pendingIcon = null; draft = draft.copy(iconType = IconType.LETTER) }) {
-                            Icon(Icons.Default.TextFields, stringResource(R.string.icon_letter))
-                        }
-                    }
-                    Text(
-                        stringResource(R.string.icon_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                    if (draft.iconType == IconType.LETTER && pendingIcon == null) {
-                        Spacer(Modifier.size(WeblyDesign.gap))
-                        ColorPaletteRow(draft.iconColor) { iconTouched = true; draft = draft.copy(iconColor = it) }
                     }
 
                 }
@@ -324,6 +289,69 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
                 }
             }
 
+            SettingsGroup(stringResource(R.string.site_icon_settings), Icons.Outlined.Image) {
+                Row(
+                    Modifier.fillMaxWidth().padding(WeblyDesign.tile),
+                    horizontalArrangement = Arrangement.spacedBy(WeblyDesign.tile),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (previewIcon == null) IconBubble(Icons.Outlined.Public, size = 56)
+                    else SiteIcon(previewIcon, 56)
+                    Text(
+                        stringResource(R.string.icon_preview),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
+                RowDivider()
+                IconSourceRow(
+                    title = stringResource(R.string.icon_gallery),
+                    icon = Icons.Outlined.Image,
+                ) {
+                    iconTouched = true
+                    picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
+                RowDivider()
+                IconSourceRow(
+                    title = stringResource(R.string.icon_fetch),
+                    icon = Icons.Outlined.Public,
+                    loading = fetching,
+                ) {
+                    val url = UrlUtils.normalize(urlText)
+                    if (url == null) {
+                        urlError = true
+                        scope.launch { snackbar.showSnackbar(context.getString(R.string.invalid_url)) }
+                        return@IconSourceRow
+                    }
+                    iconTouched = true
+                    fetching = true
+                    scope.launch {
+                        val bitmap = withContext(Dispatchers.IO) { FaviconFetcher.fetch(url) }
+                        fetching = false
+                        if (bitmap != null) pendingIcon = IconStore.squareCrop(bitmap, IconStore.SIZE)
+                        else snackbar.showSnackbar(context.getString(R.string.icon_fetch_failed))
+                    }
+                }
+                RowDivider()
+                IconSourceRow(
+                    title = stringResource(R.string.icon_letter),
+                    icon = Icons.Outlined.TextFields,
+                ) {
+                    iconTouched = true
+                    pendingIcon = null
+                    draft = draft.copy(iconType = IconType.LETTER)
+                }
+                if (draft.iconType == IconType.LETTER && pendingIcon == null) {
+                    RowDivider()
+                    Column(
+                        Modifier.fillMaxWidth().padding(WeblyDesign.tile),
+                        verticalArrangement = Arrangement.spacedBy(WeblyDesign.gap),
+                    ) {
+                        Text(stringResource(R.string.icon_letter_color), style = MaterialTheme.typography.titleSmall)
+                        ColorPalette(draft.iconColor) { iconTouched = true; draft = draft.copy(iconColor = it) }
+                    }
+                }
+            }
+
             // ---------------- standalone app (APK)
             val installedVersion = remember(draft.id, draft.lastBuiltAt, apkBuilder.result, apkBuilder.building) { SiteAppBuilder.installedVersion(context, draft) }
             val status = SiteAppBuilder.status(repo.get(draft.id) ?: draft, installedVersion)
@@ -333,7 +361,7 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
             ) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Android, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(26.dp))
+                        Icon(Icons.Outlined.Android, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(26.dp))
                         Spacer(Modifier.width(10.dp))
                         Text(stringResource(R.string.section_app), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.weight(1f))
                         Text(
@@ -357,7 +385,7 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
                             colors = weblyActionColors(),
                             modifier = Modifier.fillMaxWidth().testTag("build_apk_button"),
                         ) {
-                            Icon(Icons.Default.Bolt, null, Modifier.size(WeblyDesign.compactIcon)); Spacer(Modifier.width(6.dp))
+                            Icon(Icons.Outlined.Bolt, null, Modifier.size(WeblyDesign.compactIcon)); Spacer(Modifier.width(6.dp))
                             Text(stringResource(if (installedVersion != null) R.string.update_apk else R.string.build_apk))
                         }
                         if (installedVersion != null) {
@@ -373,31 +401,31 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
             }
 
             // ---------------- security & privacy
-            SettingsGroup(stringResource(R.string.section_security), Icons.Default.Shield) {
-                SwitchRow(stringResource(R.string.site_lock), draft.lockEnabled, stringResource(R.string.site_lock_desc), tag = "switch_site_lock", icon = Icons.Default.Lock) {
+            SettingsGroup(stringResource(R.string.section_security), Icons.Outlined.Shield) {
+                SwitchRow(stringResource(R.string.site_lock), draft.lockEnabled, stringResource(R.string.site_lock_desc), tag = "switch_site_lock", icon = Icons.Outlined.Lock) {
                     draft = draft.copy(lockEnabled = it)
                 }
                 if (draft.lockEnabled) {
                     RowDivider()
-                    SwitchRow(stringResource(R.string.lock_biometric), draft.lockBiometric, icon = Icons.Default.Fingerprint) { draft = draft.copy(lockBiometric = it) }
+                    SwitchRow(stringResource(R.string.lock_biometric), draft.lockBiometric, icon = Icons.Outlined.Fingerprint) { draft = draft.copy(lockBiometric = it) }
                     RowDivider()
-                    ChoiceRow(stringResource(R.string.lock_timeout), draft.lockTimeoutSec, LOCK_TIMEOUTS, { timeoutLabel(it) }, icon = Icons.Default.Timer) { draft = draft.copy(lockTimeoutSec = it) }
+                    ChoiceRow(stringResource(R.string.lock_timeout), draft.lockTimeoutSec, LOCK_TIMEOUTS, { timeoutLabel(it) }, icon = Icons.Outlined.Timer) { draft = draft.copy(lockTimeoutSec = it) }
                 }
                 RowDivider()
-                SwitchRow(stringResource(R.string.block_screenshots), draft.blockScreenshots, stringResource(R.string.block_screenshots_desc), icon = Icons.Default.ScreenshotMonitor) { draft = draft.copy(blockScreenshots = it) }
+                SwitchRow(stringResource(R.string.block_screenshots), draft.blockScreenshots, stringResource(R.string.block_screenshots_desc), icon = Icons.Outlined.ScreenshotMonitor) { draft = draft.copy(blockScreenshots = it) }
                 RowDivider()
-                SwitchRow(stringResource(R.string.clear_on_exit), draft.clearDataOnExit, stringResource(R.string.clear_on_exit_desc), icon = Icons.Default.CleaningServices) { draft = draft.copy(clearDataOnExit = it) }
+                SwitchRow(stringResource(R.string.clear_on_exit), draft.clearDataOnExit, stringResource(R.string.clear_on_exit_desc), icon = Icons.Outlined.CleaningServices) { draft = draft.copy(clearDataOnExit = it) }
                 if (profilesSupported) {
                     RowDivider()
-                    SwitchRow(stringResource(R.string.isolated_session), draft.isolatedSession, stringResource(R.string.isolated_session_desc), icon = Icons.Default.Person) {
+                    SwitchRow(stringResource(R.string.isolated_session), draft.isolatedSession, stringResource(R.string.isolated_session_desc), icon = Icons.Outlined.Person) {
                         draft = draft.copy(isolatedSession = it)
                     }
                 }
             }
 
             // ---------------- content
-            SettingsGroup(stringResource(R.string.section_content), Icons.Default.Article) {
-                SwitchRow(stringResource(R.string.ad_block), draft.adBlock, stringResource(R.string.ad_block_desc), icon = Icons.Default.Block) { draft = draft.copy(adBlock = it) }
+            SettingsGroup(stringResource(R.string.section_content), Icons.Outlined.Article) {
+                SwitchRow(stringResource(R.string.ad_block), draft.adBlock, stringResource(R.string.ad_block_desc), icon = Icons.Outlined.Block) { draft = draft.copy(adBlock = it) }
                 OutlinedTextField(
                     value = blockedText,
                     onValueChange = { blockedText = it },
@@ -408,39 +436,39 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().padding(horizontal = WeblyDesign.tile, vertical = 6.dp),
                 )
                 RowDivider()
-                ChoiceRow(stringResource(R.string.text_size), draft.textZoom, TEXT_ZOOMS, { "$it%" }, icon = Icons.Default.FormatSize) { draft = draft.copy(textZoom = it) }
+                ChoiceRow(stringResource(R.string.text_size), draft.textZoom, TEXT_ZOOMS, { "$it%" }, icon = Icons.Outlined.FormatSize) { draft = draft.copy(textZoom = it) }
                 RowDivider()
-                ChoiceRow(stringResource(R.string.auto_refresh), draft.autoRefreshMinutes, AUTO_REFRESH, { refreshLabel(it) }, icon = Icons.Default.Autorenew) { draft = draft.copy(autoRefreshMinutes = it) }
+                ChoiceRow(stringResource(R.string.auto_refresh), draft.autoRefreshMinutes, AUTO_REFRESH, { refreshLabel(it) }, icon = Icons.Outlined.Autorenew) { draft = draft.copy(autoRefreshMinutes = it) }
             }
 
             // ---------------- appearance
-            SettingsGroup(stringResource(R.string.section_appearance), Icons.Default.Palette) {
-                ColorRow(stringResource(R.string.theme_color), draft.themeColor, Icons.Default.ColorLens) { draft = draft.copy(themeColor = it) }
+            SettingsGroup(stringResource(R.string.section_appearance), Icons.Outlined.Palette) {
+                ColorRow(stringResource(R.string.theme_color), draft.themeColor, Icons.Outlined.ColorLens) { draft = draft.copy(themeColor = it) }
                 RowDivider()
-                ColorRow(stringResource(R.string.status_bar_color), draft.statusBarColor, Icons.Default.VerticalAlignTop) { draft = draft.copy(statusBarColor = it) }
+                ColorRow(stringResource(R.string.status_bar_color), draft.statusBarColor, Icons.Outlined.VerticalAlignTop) { draft = draft.copy(statusBarColor = it) }
                 RowDivider()
-                ColorRow(stringResource(R.string.nav_bar_color), draft.navigationBarColor, Icons.Default.VerticalAlignBottom) { draft = draft.copy(navigationBarColor = it) }
+                ColorRow(stringResource(R.string.nav_bar_color), draft.navigationBarColor, Icons.Outlined.VerticalAlignBottom) { draft = draft.copy(navigationBarColor = it) }
                 RowDivider()
-                ChoiceRow(stringResource(R.string.dark_mode), draft.darkMode, DarkMode.entries, { darkModeLabel(it) }, icon = Icons.Default.DarkMode) { draft = draft.copy(darkMode = it) }
+                ChoiceRow(stringResource(R.string.dark_mode), draft.darkMode, DarkMode.entries, { darkModeLabel(it) }, icon = Icons.Outlined.DarkMode) { draft = draft.copy(darkMode = it) }
                 RowDivider()
-                ChoiceRow(stringResource(R.string.orientation), draft.orientation, Orientation.entries, { orientationLabel(it) }, icon = Icons.Default.ScreenRotation) { draft = draft.copy(orientation = it) }
+                ChoiceRow(stringResource(R.string.orientation), draft.orientation, Orientation.entries, { orientationLabel(it) }, icon = Icons.Outlined.ScreenRotation) { draft = draft.copy(orientation = it) }
                 RowDivider()
-                SwitchRow(stringResource(R.string.fullscreen), draft.fullscreen, icon = Icons.Default.Fullscreen) { draft = draft.copy(fullscreen = it) }
+                SwitchRow(stringResource(R.string.fullscreen), draft.fullscreen, icon = Icons.Outlined.Fullscreen) { draft = draft.copy(fullscreen = it) }
                 RowDivider()
-                SwitchRow(stringResource(R.string.keep_screen_on), draft.keepScreenOn, icon = Icons.Default.LightMode) { draft = draft.copy(keepScreenOn = it) }
+                SwitchRow(stringResource(R.string.keep_screen_on), draft.keepScreenOn, icon = Icons.Outlined.LightMode) { draft = draft.copy(keepScreenOn = it) }
                 RowDivider()
-                SwitchRow(stringResource(R.string.pull_to_refresh), draft.pullToRefresh, icon = Icons.Default.Refresh) { draft = draft.copy(pullToRefresh = it) }
+                SwitchRow(stringResource(R.string.pull_to_refresh), draft.pullToRefresh, icon = Icons.Outlined.Refresh) { draft = draft.copy(pullToRefresh = it) }
                 RowDivider()
-                SwitchRow(stringResource(R.string.show_progress), draft.showProgressBar, icon = Icons.Default.LinearScale) { draft = draft.copy(showProgressBar = it) }
+                SwitchRow(stringResource(R.string.show_progress), draft.showProgressBar, icon = Icons.Outlined.LinearScale) { draft = draft.copy(showProgressBar = it) }
                 RowDivider()
-                SwitchRow(stringResource(R.string.floating_button), draft.showFloatingButton, stringResource(R.string.floating_button_desc), icon = Icons.Default.TouchApp) {
+                SwitchRow(stringResource(R.string.floating_button), draft.showFloatingButton, stringResource(R.string.floating_button_desc), icon = Icons.Outlined.TouchApp) {
                     draft = draft.copy(showFloatingButton = it)
                 }
             }
 
             // ---------------- navigation
-            SettingsGroup(stringResource(R.string.section_navigation), Icons.Default.Explore) {
-                SwitchRow(stringResource(R.string.external_links), draft.openExternalLinksOutside, stringResource(R.string.external_links_desc), icon = Icons.Default.OpenInBrowser) {
+            SettingsGroup(stringResource(R.string.section_navigation), Icons.Outlined.Explore) {
+                SwitchRow(stringResource(R.string.external_links), draft.openExternalLinksOutside, stringResource(R.string.external_links_desc), icon = Icons.Outlined.OpenInBrowser) {
                     draft = draft.copy(openExternalLinksOutside = it)
                 }
                 if (draft.openExternalLinksOutside) {
@@ -455,14 +483,14 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
                     )
                 }
                 RowDivider()
-                ChoiceRow(stringResource(R.string.back_button), draft.backBehavior, BackBehavior.entries, { backLabel(it) }, icon = Icons.AutoMirrored.Filled.ArrowBack) { draft = draft.copy(backBehavior = it) }
+                ChoiceRow(stringResource(R.string.back_button), draft.backBehavior, BackBehavior.entries, { backLabel(it) }, icon = Icons.AutoMirrored.Outlined.ArrowBack) { draft = draft.copy(backBehavior = it) }
                 RowDivider()
-                SwitchRow(stringResource(R.string.double_back_exit), draft.doubleTapBackToExit, icon = Icons.Default.ExitToApp) { draft = draft.copy(doubleTapBackToExit = it) }
+                SwitchRow(stringResource(R.string.double_back_exit), draft.doubleTapBackToExit, icon = Icons.Outlined.ExitToApp) { draft = draft.copy(doubleTapBackToExit = it) }
             }
 
             // ---------------- browser
-            SettingsGroup(stringResource(R.string.section_browser), Icons.Default.Language) {
-                SwitchRow(stringResource(R.string.desktop_mode), draft.desktopMode, icon = Icons.Default.DesktopWindows) { draft = draft.copy(desktopMode = it) }
+            SettingsGroup(stringResource(R.string.section_browser), Icons.Outlined.Language) {
+                SwitchRow(stringResource(R.string.desktop_mode), draft.desktopMode, icon = Icons.Outlined.DesktopWindows) { draft = draft.copy(desktopMode = it) }
                 OutlinedTextField(
                     value = draft.userAgent,
                     onValueChange = { draft = draft.copy(userAgent = it) },
@@ -472,15 +500,15 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().padding(horizontal = WeblyDesign.tile, vertical = 6.dp),
                 )
                 RowDivider()
-                SwitchRow(stringResource(R.string.enable_zoom), draft.enableZoom, icon = Icons.Default.ZoomIn) { draft = draft.copy(enableZoom = it) }
+                SwitchRow(stringResource(R.string.enable_zoom), draft.enableZoom, icon = Icons.Outlined.ZoomIn) { draft = draft.copy(enableZoom = it) }
                 RowDivider()
-                SwitchRow(stringResource(R.string.text_selection), draft.enableTextSelection, icon = Icons.Default.TextFields) { draft = draft.copy(enableTextSelection = it) }
+                SwitchRow(stringResource(R.string.text_selection), draft.enableTextSelection, icon = Icons.Outlined.TextFields) { draft = draft.copy(enableTextSelection = it) }
                 RowDivider()
-                SwitchRow(stringResource(R.string.javascript), draft.javascript, icon = Icons.Default.Code) { draft = draft.copy(javascript = it) }
+                SwitchRow(stringResource(R.string.javascript), draft.javascript, icon = Icons.Outlined.Code) { draft = draft.copy(javascript = it) }
                 RowDivider()
-                SwitchRow(stringResource(R.string.dom_storage), draft.domStorage, icon = Icons.Default.Storage) { draft = draft.copy(domStorage = it) }
+                SwitchRow(stringResource(R.string.dom_storage), draft.domStorage, icon = Icons.Outlined.Storage) { draft = draft.copy(domStorage = it) }
                 RowDivider()
-                ChoiceRow(stringResource(R.string.cache_mode), draft.cacheMode, CacheMode.entries, { cacheLabel(it) }, icon = Icons.Default.Cached) { draft = draft.copy(cacheMode = it) }
+                ChoiceRow(stringResource(R.string.cache_mode), draft.cacheMode, CacheMode.entries, { cacheLabel(it) }, icon = Icons.Outlined.Cached) { draft = draft.copy(cacheMode = it) }
                 RowDivider()
                 TextButton(
                     onClick = {
@@ -488,18 +516,18 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
                         scope.launch { snackbar.showSnackbar(context.getString(R.string.cache_cleared)) }
                     },
                     modifier = Modifier.padding(horizontal = WeblyDesign.small),
-                ) { Icon(Icons.Default.DeleteSweep, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.clear_site_data)) }
+                ) { Icon(Icons.Outlined.DeleteSweep, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.clear_site_data)) }
             }
 
             // ---------------- files
-            SettingsGroup(stringResource(R.string.section_files), Icons.Default.Folder) {
-                SwitchRow(stringResource(R.string.file_upload), draft.fileUpload, stringResource(R.string.file_upload_desc), icon = Icons.Default.Upload) { draft = draft.copy(fileUpload = it) }
+            SettingsGroup(stringResource(R.string.section_files), Icons.Outlined.Folder) {
+                SwitchRow(stringResource(R.string.file_upload), draft.fileUpload, stringResource(R.string.file_upload_desc), icon = Icons.Outlined.Upload) { draft = draft.copy(fileUpload = it) }
                 RowDivider()
-                SwitchRow(stringResource(R.string.downloads), draft.downloads, icon = Icons.Default.Download) { draft = draft.copy(downloads = it) }
+                SwitchRow(stringResource(R.string.downloads), draft.downloads, icon = Icons.Outlined.Download) { draft = draft.copy(downloads = it) }
             }
 
             // ---------------- permissions
-            SettingsGroup(stringResource(R.string.section_permissions), Icons.Default.VerifiedUser) {
+            SettingsGroup(stringResource(R.string.section_permissions), Icons.Outlined.VerifiedUser) {
                 SitePermission.entries.forEachIndexed { i, p ->
                     if (i > 0) RowDivider()
                     ChoiceRow(permissionLabel(p), draft.permission(p), PermissionDecision.entries, { decisionLabel(it) }, icon = permissionIcon(p)) {
@@ -509,7 +537,7 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
             }
 
             // ---------------- advanced
-            SettingsGroup(stringResource(R.string.section_advanced), Icons.Default.Tune) {
+            SettingsGroup(stringResource(R.string.section_advanced), Icons.Outlined.Tune) {
                 OutlinedTextField(
                     value = draft.customCss,
                     onValueChange = { draft = draft.copy(customCss = it) },
@@ -536,7 +564,7 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = WeblyDesign.tile, vertical = WeblyDesign.gap),
                 ) {
-                    Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error)
+                    Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error)
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.delete_site_title), color = MaterialTheme.colorScheme.error)
                 }
@@ -574,6 +602,25 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
 private val LOCK_TIMEOUTS = listOf(0, 30, 60, 300, 900)
 private val TEXT_ZOOMS = listOf(75, 90, 100, 115, 130, 150, 175, 200)
 private val AUTO_REFRESH = listOf(0, 1, 5, 15, 30, 60)
+
+@Composable
+private fun IconSourceRow(title: String, icon: ImageVector, loading: Boolean = false, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(enabled = !loading, role = Role.Button, onClick = onClick)
+            .heightIn(min = WeblyDesign.touch)
+            .padding(horizontal = WeblyDesign.tile, vertical = WeblyDesign.small),
+        horizontalArrangement = Arrangement.spacedBy(WeblyDesign.gap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconBubble(icon)
+        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        if (loading) {
+            CircularProgressIndicator(Modifier.size(WeblyDesign.compactIcon), strokeWidth = WeblyDesign.shadow)
+        }
+    }
+}
 
 @Composable fun timeoutLabel(sec: Int) = when (sec) {
     0 -> stringResource(R.string.timeout_immediately)
@@ -622,10 +669,10 @@ private fun autoFetchIcon(repo: SiteRepository, site: Site) {
 )
 
 private fun permissionIcon(p: SitePermission) = when (p) {
-    SitePermission.CAMERA -> Icons.Default.PhotoCamera
-    SitePermission.MICROPHONE -> Icons.Default.Mic
-    SitePermission.LOCATION -> Icons.Default.LocationOn
-    SitePermission.NOTIFICATIONS -> Icons.Default.Notifications
+    SitePermission.CAMERA -> Icons.Outlined.PhotoCamera
+    SitePermission.MICROPHONE -> Icons.Outlined.Mic
+    SitePermission.LOCATION -> Icons.Outlined.LocationOn
+    SitePermission.NOTIFICATIONS -> Icons.Outlined.Notifications
 }
 
 @Composable private fun decisionLabel(d: PermissionDecision) = stringResource(

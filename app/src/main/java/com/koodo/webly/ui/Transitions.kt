@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,7 +45,7 @@ fun SplashScreen(onFinished: () -> Unit) {
         Text(
             stringResource(R.string.brand_credit),
             color = WeblyDesign.splashCaption,
-            style = MaterialTheme.typography.labelMedium,
+            style = WeblyDesign.splashSignature,
             modifier = Modifier.align(Alignment.BottomCenter)
                 .navigationBarsPadding().padding(bottom = WeblyDesign.section),
         )

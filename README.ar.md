@@ -52,6 +52,6 @@
 
 <h2>by Koodo</h2>
 
-<p>طوّرت Koodo تطبيق Webly ونشرته بموجب <a href="LICENSE">ترخيص MIT</a>. يتوفر خط القاهرة المرفق بموجب <a href="fonts/Cairo-OFL.txt">ترخيص SIL Open Font</a>.</p>
+<p>طوّرت Koodo تطبيق Webly ونشرته بموجب <a href="LICENSE">ترخيص MIT</a>. يتوفر خطا <a href="fonts/Cairo-OFL.txt">القاهرة</a> و<a href="fonts/Tajawal-OFL.txt">Tajawal</a> بموجب ترخيص SIL Open Font، وتتوفر <a href="licenses/Material-Icons.txt">أيقونات Material</a> بموجب Apache 2.0.</p>
 
 </div>

@@ -20,8 +20,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -145,38 +145,22 @@ fun SettingsScreen(repo: SiteRepository, settings: AppSettings, lock: LockManage
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
             PageHeading(R.string.app_settings, R.string.settings_subtitle)
-            SettingsGroup(stringResource(R.string.section_security), Icons.Default.Shield) {
-                SwitchRow(stringResource(R.string.app_lock), lockOn, stringResource(R.string.app_lock_desc), tag = "switch_app_lock", icon = Icons.Default.Lock) { on ->
-                    pinStep = if (on) PinStep.SET else PinStep.VERIFY_THEN_OFF
-                }
-                if (lockOn) {
-                    RowDivider()
-                    SwitchRow(stringResource(R.string.lock_biometric), biometric, icon = Icons.Default.Fingerprint) { biometric = it; lock.biometricEnabled = it }
-                    RowDivider()
-                    ChoiceRow(stringResource(R.string.lock_timeout), timeout, listOf(0, 30, 60, 300, 900), { timeoutLabel(it) }, icon = Icons.Default.Timer) {
-                        timeout = it; lock.timeoutSec = it
-                    }
-                    RowDivider()
-                    ActionRow(stringResource(R.string.change_pin), Icons.Default.Password) { pinStep = PinStep.VERIFY_THEN_SET }
-                }
-            }
-
-            SettingsGroup(stringResource(R.string.section_look), Icons.Default.Palette) {
+            SettingsGroup(stringResource(R.string.section_look), Icons.Outlined.Palette) {
                 ChoiceRow(
                     stringResource(R.string.language), language, AppLanguage.entries,
                     { stringResource(when (it) { AppLanguage.SYSTEM -> R.string.follow_system; AppLanguage.ARABIC -> R.string.lang_arabic; AppLanguage.ENGLISH -> R.string.lang_english }) },
-                    icon = Icons.Default.Translate,
+                    icon = Icons.Outlined.Translate,
                 ) { applyLanguage(it) }
                 RowDivider()
                 ChoiceRow(
                     stringResource(R.string.app_theme), theme, AppTheme.entries,
                     { stringResource(when (it) { AppTheme.SYSTEM -> R.string.follow_system; AppTheme.LIGHT -> R.string.light; AppTheme.DARK -> R.string.dark }) },
-                    icon = Icons.Default.DarkMode,
+                    icon = Icons.Outlined.DarkMode,
                 ) { settings.setTheme(it); applyTheme(it) }
                 RowDivider()
                 Column(Modifier.padding(WeblyDesign.tile)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconBubble(Icons.Default.AppShortcut)
+                        IconBubble(Icons.Outlined.AppShortcut)
                         Spacer(Modifier.width(14.dp))
                         Column {
                             Text(stringResource(R.string.app_icon), style = MaterialTheme.typography.bodyLarge)
@@ -213,18 +197,34 @@ fun SettingsScreen(repo: SiteRepository, settings: AppSettings, lock: LockManage
                 }
             }
 
-            SettingsGroup(stringResource(R.string.backup), Icons.Default.Backup) {
-                ActionRow(stringResource(R.string.export_sites), Icons.Default.Upload, stringResource(R.string.export_desc)) {
+            SettingsGroup(stringResource(R.string.section_security), Icons.Outlined.Shield) {
+                SwitchRow(stringResource(R.string.app_lock), lockOn, stringResource(R.string.app_lock_desc), tag = "switch_app_lock", icon = Icons.Outlined.Lock) { on ->
+                    pinStep = if (on) PinStep.SET else PinStep.VERIFY_THEN_OFF
+                }
+                if (lockOn) {
+                    RowDivider()
+                    SwitchRow(stringResource(R.string.lock_biometric), biometric, icon = Icons.Outlined.Fingerprint) { biometric = it; lock.biometricEnabled = it }
+                    RowDivider()
+                    ChoiceRow(stringResource(R.string.lock_timeout), timeout, listOf(0, 30, 60, 300, 900), { timeoutLabel(it) }, icon = Icons.Outlined.Timer) {
+                        timeout = it; lock.timeoutSec = it
+                    }
+                    RowDivider()
+                    ActionRow(stringResource(R.string.change_pin), Icons.Outlined.Password) { pinStep = PinStep.VERIFY_THEN_SET }
+                }
+            }
+
+            SettingsGroup(stringResource(R.string.backup), Icons.Outlined.Backup) {
+                ActionRow(stringResource(R.string.export_sites), Icons.Outlined.Upload, stringResource(R.string.export_desc)) {
                     val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())
                     exporter.launch("Webly-backup-$stamp.zip")
                 }
                 RowDivider()
-                ActionRow(stringResource(R.string.import_sites), Icons.Default.Download, stringResource(R.string.import_desc)) {
+                ActionRow(stringResource(R.string.import_sites), Icons.Outlined.Download, stringResource(R.string.import_desc)) {
                     importer.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
                 }
             }
 
-            SettingsGroup(stringResource(R.string.section_storage), Icons.Default.Storage) {
+            SettingsGroup(stringResource(R.string.section_storage), Icons.Outlined.Storage) {
                 Text(
                     stringResource(R.string.storage_summary, sites.size, android.text.format.Formatter.formatShortFileSize(context, cacheSize)),
                     style = MaterialTheme.typography.bodyMedium,
@@ -232,12 +232,12 @@ fun SettingsScreen(repo: SiteRepository, settings: AppSettings, lock: LockManage
                     modifier = Modifier.padding(horizontal = WeblyDesign.tile, vertical = 10.dp),
                 )
                 RowDivider()
-                ActionRow(stringResource(R.string.clear_build_cache), Icons.Default.CleaningServices) {
+                ActionRow(stringResource(R.string.clear_build_cache), Icons.Outlined.CleaningServices) {
                     java.io.File(context.cacheDir, "apks").deleteRecursively()
                     cacheSize = buildCacheSize(context)
                 }
                 RowDivider()
-                ActionRow(stringResource(R.string.clear_log), Icons.Default.History) {
+                ActionRow(stringResource(R.string.clear_log), Icons.Outlined.History) {
                     log.clear()
                     scope.launch { snackbar.showSnackbar(context.getString(R.string.log_cleared)) }
                 }
@@ -307,7 +307,7 @@ fun ActionRow(title: String, icon: androidx.compose.ui.graphics.vector.ImageVect
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

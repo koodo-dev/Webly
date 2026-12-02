@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="brand">#041D52</color>
-    <color name="brand_dark">#0B1424</color>
+    <color name="brand_dark">#202226</color>
+    <color name="lock_background">#202226</color>
+    <color name="lock_error">#FFB3BB</color>
     <color name="window_bg">#FBFCFE</color>
     <color name="launcher_bg_classic">@color/brand</color>
     <color name="launcher_bg_dark">@color/brand_dark</color>

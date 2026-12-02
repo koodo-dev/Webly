@@ -48,4 +48,4 @@ The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. Gradle builds t
 
 ## by Koodo
 
-Webly is developed by Koodo and distributed under the [MIT License](LICENSE). The bundled Cairo typeface is distributed under the [SIL Open Font License](fonts/Cairo-OFL.txt).
+Webly is developed by Koodo and distributed under the [MIT License](LICENSE). Cairo and Tajawal are distributed under the SIL Open Font License ([Cairo](fonts/Cairo-OFL.txt), [Tajawal](fonts/Tajawal-OFL.txt)). [Material Icons](licenses/Material-Icons.txt) are distributed under Apache 2.0.

@@ -69,10 +69,10 @@
     <string name="hex_color">Hex color</string>
     <string name="home_page">Home page</string>
     <string name="icon_color">Icon color</string>
-    <string name="icon_fetch">Fetch site icon</string>
+    <string name="icon_fetch">Fetch the website icon</string>
     <string name="icon_fetch_failed">Couldn\'t find an icon for this site</string>
-    <string name="icon_gallery">From gallery</string>
-    <string name="icon_letter">Letter icon</string>
+    <string name="icon_gallery">Choose a photo</string>
+    <string name="icon_letter">Create an initial icon</string>
     <string name="image_load_failed">Couldn\'t open this image</string>
     <string name="invalid_url">Enter a valid web address, e.g. example.com</string>
     <string name="isolated_session">Separate session</string>
@@ -248,13 +248,11 @@ Someone may be trying to intercept your data.</string>
     <string name="update_all">Update all apps (%1$d)</string>
     <string name="update_all_hint">Tap Install for each app to apply its update:</string>
     <string name="update_all_ready">%1$d apps ready</string>
-    <string name="icon_hint">Gallery · website icon · letter</string>
     <string name="nav_sites">Sites</string>
     <string name="section_look">Appearance &amp; language</string>
     <string name="export_desc">Save all sites, icons and the signing key to one file</string>
     <string name="import_desc">Restore sites from a backup file</string>
     <string name="dashboard_title">Welcome to Webly</string>
-    <string name="dashboard_subtitle">Your websites, ready for Android.</string>
     <string name="lock_forgot">Forgot PIN?</string>
     <string name="lock_forgot_help">To reset it, open Android Settings › Apps › this app › Storage and tap \"Clear storage\". This also removes the app\'s saved data and sign-ins.</string>
     <string name="lock_delete">Delete</string>
@@ -263,4 +261,7 @@ Someone may be trying to intercept your data.</string>
     <string name="site_details">Site details</string>
     <string name="log_subtitle">Review your builds, changes and imports.</string>
     <string name="settings_subtitle">Manage appearance, privacy and your data.</string>
+    <string name="site_icon_settings">App icon</string>
+    <string name="icon_preview">Icon preview</string>
+    <string name="icon_letter_color">Initial color</string>
 </resources>

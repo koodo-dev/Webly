@@ -70,8 +70,8 @@
     <string name="icon_color">لون الأيقونة</string>
     <string name="icon_fetch">جلب أيقونة الموقع</string>
     <string name="icon_fetch_failed">تعذّر العثور على أيقونة لهذا الموقع</string>
-    <string name="icon_gallery">من المعرض</string>
-    <string name="icon_letter">أيقونة حرف</string>
+    <string name="icon_gallery">اختيار صورة من المعرض</string>
+    <string name="icon_letter">إنشاء أيقونة بحرف</string>
     <string name="image_load_failed">تعذّر فتح هذه الصورة</string>
     <string name="invalid_url">أدخل عنوان ويب صالحاً، مثل example.com</string>
     <string name="isolated_session">جلسة منفصلة</string>
@@ -247,13 +247,11 @@
     <string name="update_all">تحديث كل التطبيقات (%1$d)</string>
     <string name="update_all_hint">اضغط تثبيت لكل تطبيق لتطبيق تحديثه:</string>
     <string name="update_all_ready">%1$d تطبيقات جاهزة</string>
-    <string name="icon_hint">من المعرض · أيقونة الموقع · حرف</string>
     <string name="nav_sites">المواقع</string>
     <string name="section_look">المظهر واللغة</string>
     <string name="export_desc">حفظ كل المواقع والأيقونات ومفتاح التوقيع في ملف واحد</string>
     <string name="import_desc">استعادة المواقع من ملف نسخة احتياطية</string>
     <string name="dashboard_title">أهلاً بك في Webly</string>
-    <string name="dashboard_subtitle">مواقعك جاهزة لأندرويد.</string>
     <string name="lock_forgot">نسيت الرمز؟</string>
     <string name="lock_forgot_help">لإعادة تعيينه افتح إعدادات أندرويد › التطبيقات › هذا التطبيق › التخزين واضغط \"محو مساحة التخزين\". سيؤدي ذلك أيضاً إلى حذف بيانات التطبيق وتسجيلات الدخول.</string>
     <string name="lock_delete">حذف</string>
@@ -262,4 +260,7 @@
     <string name="site_details">تفاصيل الموقع</string>
     <string name="log_subtitle">راجع عمليات البناء والتعديل والاستيراد.</string>
     <string name="settings_subtitle">تحكّم في المظهر والخصوصية وبياناتك.</string>
+    <string name="site_icon_settings">أيقونة التطبيق</string>
+    <string name="icon_preview">معاينة الأيقونة</string>
+    <string name="icon_letter_color">لون أيقونة الحرف</string>
 </resources>

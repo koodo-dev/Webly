@@ -12,18 +12,18 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.InstallMobile
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.Upload
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Android
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.InstallMobile
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.Upload
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -34,7 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Surface
@@ -72,7 +72,7 @@ fun LogScreen(bottomBar: @Composable () -> Unit = {}) {
                             verticalArrangement = Arrangement.spacedBy(WeblyDesign.gap),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            IconBubble(Icons.Default.History, size = 52)
+                            IconBubble(Icons.Outlined.History, size = 52)
                             Text(
                                 stringResource(R.string.log_empty),
                                 textAlign = TextAlign.Center,
@@ -92,18 +92,18 @@ fun LogScreen(bottomBar: @Composable () -> Unit = {}) {
                     Row(Modifier.fillMaxWidth().padding(WeblyDesign.tile), verticalAlignment = Alignment.CenterVertically) {
                         IconBubble(
                             when (e.event) {
-                                LogEvent.ADDED -> Icons.Default.Add
-                                LogEvent.EDITED -> Icons.Default.Edit
-                                LogEvent.DELETED -> Icons.Default.Delete
-                                LogEvent.BUILT -> Icons.Default.Android
-                                LogEvent.INSTALL_STARTED -> Icons.Default.InstallMobile
-                                LogEvent.UNINSTALL_STARTED -> Icons.Default.DeleteForever
-                                LogEvent.DUPLICATED -> Icons.Default.ContentCopy
-                                LogEvent.IMPORTED -> Icons.Default.Download
-                                LogEvent.EXPORTED -> Icons.Default.Upload
-                                LogEvent.LOCK_ON -> Icons.Default.Lock
-                                LogEvent.LOCK_OFF -> Icons.Default.LockOpen
-                                LogEvent.UNLOCK_FAILED -> Icons.Default.Warning
+                                LogEvent.ADDED -> Icons.Outlined.Add
+                                LogEvent.EDITED -> Icons.Outlined.Edit
+                                LogEvent.DELETED -> Icons.Outlined.Delete
+                                LogEvent.BUILT -> Icons.Outlined.Android
+                                LogEvent.INSTALL_STARTED -> Icons.Outlined.InstallMobile
+                                LogEvent.UNINSTALL_STARTED -> Icons.Outlined.DeleteForever
+                                LogEvent.DUPLICATED -> Icons.Outlined.ContentCopy
+                                LogEvent.IMPORTED -> Icons.Outlined.Download
+                                LogEvent.EXPORTED -> Icons.Outlined.Upload
+                                LogEvent.LOCK_ON -> Icons.Outlined.Lock
+                                LogEvent.LOCK_OFF -> Icons.Outlined.LockOpen
+                                LogEvent.UNLOCK_FAILED -> Icons.Outlined.Warning
                             },
                         )
                         Spacer(Modifier.width(14.dp))

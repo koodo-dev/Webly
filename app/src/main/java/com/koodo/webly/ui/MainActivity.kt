@@ -18,9 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -51,9 +51,9 @@ private class NavItem(val screen: Screen, val icon: androidx.compose.ui.graphics
 private fun BottomNav(current: Screen, onSelect: (Screen) -> Unit) {
     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest, tonalElevation = 0.dp) {
         val items: List<NavItem> = listOf(
-            NavItem(Screen.Sites, Icons.Default.Dashboard, R.string.nav_sites, "nav_sites"),
-            NavItem(Screen.Log, Icons.Default.History, R.string.activity_log, "open_log"),
-            NavItem(Screen.Settings, Icons.Default.Settings, R.string.app_settings, "open_settings"),
+            NavItem(Screen.Sites, Icons.Outlined.Dashboard, R.string.nav_sites, "nav_sites"),
+            NavItem(Screen.Log, Icons.Outlined.History, R.string.activity_log, "open_log"),
+            NavItem(Screen.Settings, Icons.Outlined.Settings, R.string.app_settings, "open_settings"),
         )
         items.forEach { item ->
             NavigationBarItem(

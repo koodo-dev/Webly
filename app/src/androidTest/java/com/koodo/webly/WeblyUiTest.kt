@@ -28,6 +28,7 @@ import com.koodo.webly.apk.SigningKey
 import com.koodo.webly.apk.SiteAppBuilder
 import com.koodo.webly.data.ActivityLog
 import com.koodo.webly.data.AppSettings
+import com.koodo.webly.data.AppTheme
 import com.koodo.webly.data.Backup
 import com.koodo.webly.data.LogEvent
 import com.koodo.webly.data.Site
@@ -89,10 +90,13 @@ class WeblyUiTest {
             TestUtils.screenshot("00_empty_dashboard")
             compose.onNodeWithTag("add_site").performClick()
             compose.waitUntilAtLeastOneExists(hasTestTag("field_url"))
+            TestUtils.screenshot("02_site_editor")
             compose.onNodeWithTag("field_name").performTextInput("Example")
             compose.onNodeWithTag("field_url").performTextInput("example.com")
             compose.onNodeWithTag("field_category").performTextInput("Work")
-            TestUtils.screenshot("02_site_editor")
+            compose.onNodeWithText(str(R.string.icon_gallery)).assertExists()
+            compose.onNodeWithText(str(R.string.icon_fetch)).assertExists()
+            compose.onNodeWithText(str(R.string.icon_letter)).assertExists()
             compose.onNodeWithTag("save_site").performClick()
 
             waitForText(str(R.string.status_not_built))
@@ -187,7 +191,7 @@ class WeblyUiTest {
             compose.onNodeWithTag("open_settings").performClick()
             compose.waitUntilAtLeastOneExists(hasTestTag("switch_app_lock"))
             TestUtils.screenshot("05b_settings")
-            compose.onNodeWithTag("switch_app_lock").performClick()
+            compose.onNodeWithTag("switch_app_lock").performScrollTo().performClick()
             compose.waitUntilAtLeastOneExists(hasTestTag("pin_dialog"), 10_000)
             waitFor("PIN pad not shown") { lockShown(scenario) }
             TestUtils.screenshot("06_set_pin")
@@ -211,6 +215,7 @@ class WeblyUiTest {
         repo.upsert(Site(id = repo.newId(), name = "يوتيوب", url = "https://youtube.com", iconColor = 0xFFE53935.toInt(), category = "ترفيه"))
         repo.upsert(Site(id = repo.newId(), name = "Example", url = "https://example.com", category = "عمل"))
         TestUtils.shell("cmd locale set-app-locales ${context.packageName} --user 0 --locales ar")
+        AppSettings.get(context).setTheme(AppTheme.DARK)
         Thread.sleep(2000)
         try {
             launchManager().use { scenario ->
@@ -232,8 +237,13 @@ class WeblyUiTest {
                 TestUtils.screenshot("08_sites_manager_arabic")
                 openEditorOfFirstSite()
                 TestUtils.screenshot("09_site_editor_arabic")
+                var letterOption = ""
+                scenario.onActivity { letterOption = it.getString(R.string.icon_letter) }
+                compose.onNodeWithText(letterOption).performScrollTo()
+                TestUtils.screenshot("15_icon_options_arabic")
             }
         } finally {
+            AppSettings.get(context).setTheme(AppTheme.SYSTEM)
             TestUtils.shell("cmd locale set-app-locales ${context.packageName} --user 0 --locales en")
         }
     }
@@ -262,9 +272,9 @@ class WeblyUiTest {
             assertEquals("Example App", pm.getApplicationInfo(pkg, 0).loadLabel(pm).toString())
 
             // Runs on its own (own package and process) and shows the site.
-            TestUtils.shell("am start -W -n $pkg/com.koodo.webly.browser.BrowserActivity")
-            Thread.sleep(12_000)
-            assertTrue("Generated app is not running", TestUtils.shell("pidof $pkg").isNotBlank())
+            val launch = TestUtils.shell("am start -W -n $pkg/com.koodo.webly.browser.BrowserActivity")
+            assertTrue("Generated app failed to start: $launch", launch.contains("Status: ok"))
+            assertTrue("Generated app process did not start", TestUtils.shell("pidof $pkg").isNotBlank())
             TestUtils.screenshot("12_generated_app_running")
             TestUtils.shell("am force-stop $pkg")
 

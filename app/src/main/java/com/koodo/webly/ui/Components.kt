@@ -5,8 +5,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -212,17 +210,6 @@ fun Swatch(color: Int, selected: Boolean, size: Int = 36, onClick: (() -> Unit)?
 fun ColorPalette(selected: Int, onPick: (Int) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(WeblyDesign.small), verticalArrangement = Arrangement.spacedBy(WeblyDesign.small)) {
         PALETTE.forEach { c -> Swatch(c, selected = c == selected) { onPick(c) } }
-    }
-}
-
-/** Compact single-row palette (scrolls sideways). */
-@Composable
-fun ColorPaletteRow(selected: Int, onPick: (Int) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = WeblyDesign.chip),
-        horizontalArrangement = Arrangement.spacedBy(WeblyDesign.small),
-    ) {
-        PALETTE.forEach { c -> Swatch(c, selected = c == selected, size = 30) { onPick(c) } }
     }
 }
 
