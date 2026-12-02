@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- To open this site's settings in the Webly manager. -->
+    <queries>
+        <package android:name="com.koodo.webly" />
+    </queries>
+
+    <!-- The literal label is replaced with the site's name when Webly generates the APK. -->
+    <application
+        android:name="com.koodo.weblysite.SiteApp"
+        android:allowBackup="true"
+        android:enableOnBackInvokedCallback="true"
+        android:icon="@mipmap/ic_site"
+        android:roundIcon="@mipmap/ic_site"
+        android:label="WeblyTemplateLabel"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Webly.Browser">
+
+        <activity
+            android:name="com.koodo.webly.browser.BrowserActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="offline_view" type="id" />
+    <item name="offline_retry" type="id" />
+    <item name="site_fab" type="id" />
+    <item name="lock_view" type="id" />
+</resources>

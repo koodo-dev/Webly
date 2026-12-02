@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/action_reload" android:title="@string/reload" />
+    <item android:id="@+id/action_home" android:title="@string/home_page" />
+    <item android:id="@+id/action_find" android:title="@string/find_in_page" />
+    <item android:id="@+id/action_share" android:title="@string/share_link" />
+    <item android:id="@+id/action_copy_link" android:title="@string/copy_link" />
+    <item android:id="@+id/action_print" android:title="@string/print_page" />
+    <item android:id="@+id/action_external" android:title="@string/open_in_browser" />
+    <item android:id="@+id/action_lock_now" android:title="@string/lock_now" />
+    <item android:id="@+id/action_site_settings" android:title="@string/site_settings" />
+    <item android:id="@+id/action_manager" android:title="@string/manage_sites" />
+</menu>

@@ -1,0 +1,156 @@
+name: Build, test and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: webly-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "build-tools;37.0.0" "platform-tools"
+
+      - name: Check release tag
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(sed -n 's/^appVersion=//p' gradle.properties)
+          [[ "$GITHUB_REF_NAME" == "v$version" ]]
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+
+      - name: Build debug APKs and run unit tests
+        run: |
+          ./gradlew testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest \
+            :siteapp:assembleDebug :siteapp:assembleDebugAndroidTest \
+            "-PbuildNumber=$GITHUB_RUN_NUMBER" --stacktrace
+
+      - name: Build unsigned minified APK
+        if: github.ref_type != 'tag'
+        run: ./gradlew :app:assembleRelease --stacktrace
+
+      - name: Sign and verify release APK
+        if: github.ref_type == 'tag'
+        env:
+          WEBLY_KEYSTORE_BASE64: ${{ secrets.WEBLY_KEYSTORE_BASE64 }}
+          WEBLY_KEYSTORE_PASSWORD: ${{ secrets.WEBLY_KEYSTORE_PASSWORD }}
+          WEBLY_KEY_ALIAS: ${{ secrets.WEBLY_KEY_ALIAS }}
+          WEBLY_KEY_PASSWORD: ${{ secrets.WEBLY_KEY_PASSWORD }}
+        run: |
+          for secret in WEBLY_KEYSTORE_BASE64 WEBLY_KEYSTORE_PASSWORD WEBLY_KEY_ALIAS WEBLY_KEY_PASSWORD; do
+            if [[ -z "${!secret}" ]]; then
+              echo "::error::Missing GitHub Actions secret $secret"
+              exit 1
+            fi
+          done
+          umask 077
+          export WEBLY_KEYSTORE_FILE="$(mktemp "$RUNNER_TEMP/webly-signing.XXXXXX")"
+          trap 'rm -f "$WEBLY_KEYSTORE_FILE"' EXIT
+          printf '%s' "$WEBLY_KEYSTORE_BASE64" | base64 --decode > "$WEBLY_KEYSTORE_FILE"
+          unset WEBLY_KEYSTORE_BASE64
+          ./gradlew :app:assembleRelease "-PbuildNumber=$GITHUB_RUN_NUMBER" --no-build-cache --stacktrace
+          mkdir -p apks/release
+          apk="apks/release/Webly-$GITHUB_REF_NAME.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$apk"
+          (cd apks/release && sha256sum "Webly-$GITHUB_REF_NAME.apk" > "Webly-$GITHUB_REF_NAME.apk.sha256")
+
+      - name: Collect test APKs
+        run: |
+          mkdir -p apks/debug apks/androidTest apks/siteapp apks/siteappTest
+          cp app/build/outputs/apk/debug/app-debug.apk apks/debug/
+          cp app/build/outputs/apk/androidTest/debug/*.apk apks/androidTest/
+          cp siteapp/build/outputs/apk/debug/siteapp-debug.apk apks/siteapp/
+          cp siteapp/build/outputs/apk/androidTest/debug/*.apk apks/siteappTest/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-apks
+          path: apks/
+          retention-days: 3
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-apks
+          path: apks
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Instrumented tests on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 2
+          ram-size: 3072M
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .github/scripts/run-instrumented.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: artifacts/screenshots/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-logs
+          path: artifacts/*.txt
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-apks
+          path: apks
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="docs/releases/$GITHUB_REF_NAME.md"
+          if [[ ! -f "$notes" ]]; then
+            echo "::error::Add $notes before creating the tag"
+            exit 1
+          fi
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" apks/release/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --draft=false --title "Webly $GITHUB_REF_NAME" --notes-file "$notes" --latest
+          else
+            gh release create "$GITHUB_REF_NAME" apks/release/* --verify-tag \
+              --title "Webly $GITHUB_REF_NAME" --notes-file "$notes" --latest
+          fi

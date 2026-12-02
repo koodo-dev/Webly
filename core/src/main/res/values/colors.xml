@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#041D52</color>
+    <color name="brand_dark">#0B1424</color>
+    <color name="window_bg">#FBFCFE</color>
+    <color name="launcher_bg_classic">@color/brand</color>
+    <color name="launcher_bg_dark">@color/brand_dark</color>
+    <color name="launcher_bg_sunset">#2675BE</color>
+    <color name="logo_ink">@color/brand</color>
+    <color name="logo_white">#FFFFFF</color>
+</resources>
