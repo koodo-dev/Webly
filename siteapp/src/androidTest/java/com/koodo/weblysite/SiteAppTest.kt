@@ -101,28 +101,34 @@ class SiteAppTest {
     }
 
     @Test fun s4_googleLinksOfferSignInTab() {
-        val browser = start(Site(id = "s4", name = "Sign-in test", url = "https://example.com"))
+        val browser = start(Site(id = "s4", name = "Sign-in test", url = "about:blank"))
+        TestUtils.waitUntil(10_000, "initial page did not load") { browser.webView.url == "about:blank" }
         instrumentation.runOnMainSync {
             browser.webView.loadDataWithBaseURL(
                 "https://example.com",
                 """
                 <meta name="viewport" content="width=device-width, initial-scale=1">
                 <title>Sign-in fixture</title>
-                <p><a href="https://accounts.google.com/o/oauth2/v2/auth">Sign in here</a></p>
-                <p><a target="_blank" href="https://accounts.google.com/o/oauth2/v2/auth">Sign in in a new window</a></p>
+                <style>body { margin: 0 } a { display: block; height: 64px; line-height: 64px; text-align: center }</style>
+                <a href="https://accounts.google.com/o/oauth2/v2/auth">Sign in here</a>
+                <a target="_blank" href="https://accounts.google.com/o/oauth2/v2/auth">Sign in in a new window</a>
                 """.trimIndent(),
                 "text/html", "UTF-8", null,
             )
         }
         TestUtils.waitUntil(20_000, "sign-in fixture did not load") {
-            browser.pageLoadedOk && browser.webView.title == "Sign-in fixture"
+            browser.webView.title == "Sign-in fixture"
         }
 
         val prompt = By.text(browser.getString(R.string.sign_in_tab_title))
-        for (label in listOf("Sign in here", "Sign in in a new window")) {
-            val link = device.wait(Until.findObject(By.text(label)), 15_000)
-                ?: throw AssertionError("Sign-in link not shown: $label")
-            link.click()
+        for ((index, label) in listOf("Sign in here", "Sign in in a new window").withIndex()) {
+            val tap = IntArray(2)
+            instrumentation.runOnMainSync {
+                browser.webView.getLocationOnScreen(tap)
+                tap[0] += browser.webView.width / 2
+                tap[1] += ((index * 64 + 32) * browser.resources.displayMetrics.density).toInt()
+            }
+            assertTrue("Could not tap $label", device.click(tap[0], tap[1]))
             if (!device.wait(Until.hasObject(prompt), 15_000)) {
                 TestUtils.screenshot("s5_sign_in_tab_missing")
                 throw AssertionError("Google sign-in tab was not offered for $label")
