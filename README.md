@@ -47,6 +47,13 @@ Webly gives site owners and Android users a way to package a website as a standa
     <td><img src="docs/screenshots/activity.png" width="245" alt="Activity log"></td>
   </tr>
 </table>
+<table>
+  <tr><th>Arabic settings at 130% text size</th><th>Arabic site editor at 130% text size</th></tr>
+  <tr>
+    <td><img src="docs/screenshots/settings-ar-large-text.png" width="245" alt="Arabic settings at 130% text size"></td>
+    <td><img src="docs/screenshots/editor-ar-large-text.png" width="245" alt="Arabic site editor at 130% text size"></td>
+  </tr>
+</table>
 <!-- end screenshots -->
 
 ## Build from source

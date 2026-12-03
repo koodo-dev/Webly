@@ -53,6 +53,13 @@
     <td><img src="docs/screenshots/activity.png" width="245" alt="سجل النشاط"></td>
   </tr>
 </table>
+<table>
+  <tr><th>الإعدادات بالعربية عند تكبير الخط إلى 130%</th><th>محرّر المواقع بالعربية عند تكبير الخط إلى 130%</th></tr>
+  <tr>
+    <td><img src="docs/screenshots/settings-ar-large-text.png" width="245" alt="الإعدادات بالعربية عند تكبير الخط إلى 130%"></td>
+    <td><img src="docs/screenshots/editor-ar-large-text.png" width="245" alt="محرّر المواقع بالعربية عند تكبير الخط إلى 130%"></td>
+  </tr>
+</table>
 <!-- end screenshots -->
 
 <h2>البناء من المصدر</h2>
