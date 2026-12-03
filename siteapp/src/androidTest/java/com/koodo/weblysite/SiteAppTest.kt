@@ -118,18 +118,18 @@ class SiteAppTest {
             browser.pageLoadedOk && browser.webView.title == "Sign-in fixture"
         }
 
-        val openTab = By.text(browser.getString(R.string.sign_in_tab_open))
+        val prompt = By.text(browser.getString(R.string.sign_in_tab_title))
         for (label in listOf("Sign in here", "Sign in in a new window")) {
             val link = device.wait(Until.findObject(By.text(label)), 15_000)
                 ?: throw AssertionError("Sign-in link not shown: $label")
             link.click()
-            if (!device.wait(Until.hasObject(openTab), 15_000)) {
+            if (!device.wait(Until.hasObject(prompt), 15_000)) {
                 TestUtils.screenshot("s5_sign_in_tab_missing")
                 throw AssertionError("Google sign-in tab was not offered for $label")
             }
             TestUtils.screenshot("s5_sign_in_tab")
             device.pressBack()
-            assertTrue(device.wait(Until.gone(openTab), 5_000))
+            assertTrue(device.wait(Until.gone(prompt), 5_000))
             assertTrue(TestUtils.resumedActivity<BrowserActivity>() == browser)
         }
     }
