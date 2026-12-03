@@ -100,30 +100,37 @@ class SiteAppTest {
         TestUtils.waitUntil(5_000, "still locked after the right PIN") { !browser.isLockShown }
     }
 
-    @Test fun s4_googlePopupOffersSignInTab() {
+    @Test fun s4_googleLinksOfferSignInTab() {
         val browser = start(Site(id = "s4", name = "Sign-in test", url = "https://example.com"))
         instrumentation.runOnMainSync {
             browser.webView.loadDataWithBaseURL(
                 "https://example.com",
                 """
+                <meta name="viewport" content="width=device-width, initial-scale=1">
                 <title>Sign-in fixture</title>
-                <a id="sign-in" target="_blank" href="https://accounts.google.com/o/oauth2/v2/auth">Sign in</a>
+                <p><a href="https://accounts.google.com/o/oauth2/v2/auth">Sign in here</a></p>
+                <p><a target="_blank" href="https://accounts.google.com/o/oauth2/v2/auth">Sign in in a new window</a></p>
                 """.trimIndent(),
                 "text/html", "UTF-8", null,
             )
         }
         TestUtils.waitUntil(20_000, "sign-in fixture did not load") {
-            browser.webView.title == "Sign-in fixture"
-        }
-        instrumentation.runOnMainSync {
-            browser.webView.evaluateJavascript("document.getElementById('sign-in').click()", null)
+            browser.pageLoadedOk && browser.webView.title == "Sign-in fixture"
         }
 
         val openTab = By.text(browser.getString(R.string.sign_in_tab_open))
-        assertTrue("Google OAuth popup should offer the sign-in tab", device.wait(Until.hasObject(openTab), 15_000))
-        TestUtils.screenshot("s5_sign_in_tab")
-        device.pressBack()
-        assertTrue(device.wait(Until.gone(openTab), 5_000))
-        assertTrue(TestUtils.resumedActivity<BrowserActivity>() == browser)
+        for (label in listOf("Sign in here", "Sign in in a new window")) {
+            val link = device.wait(Until.findObject(By.text(label)), 15_000)
+                ?: throw AssertionError("Sign-in link not shown: $label")
+            link.click()
+            if (!device.wait(Until.hasObject(openTab), 15_000)) {
+                TestUtils.screenshot("s5_sign_in_tab_missing")
+                throw AssertionError("Google sign-in tab was not offered for $label")
+            }
+            TestUtils.screenshot("s5_sign_in_tab")
+            device.pressBack()
+            assertTrue(device.wait(Until.gone(openTab), 5_000))
+            assertTrue(TestUtils.resumedActivity<BrowserActivity>() == browser)
+        }
     }
 }

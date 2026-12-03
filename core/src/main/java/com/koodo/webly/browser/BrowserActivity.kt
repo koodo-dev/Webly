@@ -853,7 +853,9 @@ class BrowserActivity : AppCompatActivity() {
                     temp.post { temp.destroy() }
                 }
                 override fun shouldOverrideUrlLoading(v: WebView, request: WebResourceRequest): Boolean {
-                    route(request.url); return true
+                    if (!request.isForMainFrame || request.url.toString() == "about:blank") return false
+                    route(request.url)
+                    return true
                 }
                 override fun onPageStarted(v: WebView, url: String?, favicon: Bitmap?) {
                     if (url != null && url != "about:blank") { v.stopLoading(); route(url.toUri()) }
