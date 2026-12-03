@@ -99,4 +99,31 @@ class SiteAppTest {
         for (d in "4321") device.findObject(By.desc("key_$d")).click()
         TestUtils.waitUntil(5_000, "still locked after the right PIN") { !browser.isLockShown }
     }
+
+    @Test fun s4_googlePopupOffersSignInTab() {
+        val browser = start(Site(id = "s4", name = "Sign-in test", url = "https://example.com"))
+        instrumentation.runOnMainSync {
+            browser.webView.loadDataWithBaseURL(
+                "https://example.com",
+                """
+                <title>Sign-in fixture</title>
+                <a id="sign-in" target="_blank" href="https://accounts.google.com/o/oauth2/v2/auth">Sign in</a>
+                """.trimIndent(),
+                "text/html", "UTF-8", null,
+            )
+        }
+        TestUtils.waitUntil(20_000, "sign-in fixture did not load") {
+            browser.webView.title == "Sign-in fixture"
+        }
+        instrumentation.runOnMainSync {
+            browser.webView.evaluateJavascript("document.getElementById('sign-in').click()", null)
+        }
+
+        val openTab = By.text(browser.getString(R.string.sign_in_tab_open))
+        assertTrue("Google OAuth popup should offer the sign-in tab", device.wait(Until.hasObject(openTab), 15_000))
+        TestUtils.screenshot("s5_sign_in_tab")
+        device.pressBack()
+        assertTrue(device.wait(Until.gone(openTab), 5_000))
+        assertTrue(TestUtils.resumedActivity<BrowserActivity>() == browser)
+    }
 }

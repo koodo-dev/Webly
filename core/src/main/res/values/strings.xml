@@ -95,6 +95,10 @@
     <string name="offline_message">Check your internet connection and try again.</string>
     <string name="retry">Retry</string>
     <string name="open_in_browser">Open in browser</string>
+    <string name="sign_in_tab_title">Sign-in tab</string>
+    <string name="sign_in_tab_message">Open the site in a browser-powered tab, then start sign-in there. The tab uses your browser session and its privacy settings. Stay in the tab to use the signed-in site.</string>
+    <string name="sign_in_tab_open">Open site in tab</string>
+    <string name="sign_in_tab_unavailable">A compatible browser is required to open an app tab</string>
     <string name="orientation">Orientation</string>
     <string name="orientation_auto">Auto</string>
     <string name="orientation_landscape">Landscape</string>

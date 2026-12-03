@@ -29,6 +29,7 @@ dependencies {
     api(libs.androidx.webkit)
     api(libs.androidx.activity.ktx)
     implementation(libs.androidx.swiperefreshlayout)
+    implementation(libs.androidx.browser)
     api(libs.androidx.biometric)
     api(libs.kotlinx.coroutines.android)
 

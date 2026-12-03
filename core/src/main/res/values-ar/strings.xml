@@ -94,6 +94,10 @@
     <string name="offline_message">تحقق من اتصالك بالإنترنت ثم حاول مجدداً.</string>
     <string name="retry">إعادة المحاولة</string>
     <string name="open_in_browser">فتح في المتصفح</string>
+    <string name="sign_in_tab_title">تبويب تسجيل الدخول</string>
+    <string name="sign_in_tab_message">افتح الموقع في تبويب يديره المتصفح، ثم ابدأ تسجيل الدخول من هناك. يستخدم التبويب جلسة المتصفح وإعدادات خصوصيته. تابع استخدام الموقع في التبويب بعد تسجيل الدخول.</string>
+    <string name="sign_in_tab_open">افتح الموقع في التبويب</string>
+    <string name="sign_in_tab_unavailable">يلزم متصفح متوافق لفتح تبويب داخل التطبيق</string>
     <string name="orientation">اتجاه الشاشة</string>
     <string name="orientation_auto">تلقائي</string>
     <string name="orientation_landscape">أفقي</string>

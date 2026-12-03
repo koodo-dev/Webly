@@ -124,6 +124,7 @@ class BrowserActivity : AppCompatActivity() {
     private var lastBackPress = 0L
     private lateinit var lock: LockManager
     private var lockView: LockView? = null
+    private var signInPrompt: AlertDialog? = null
     private val refreshHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val autoRefresh = object : Runnable {
         override fun run() {
@@ -280,6 +281,7 @@ class BrowserActivity : AppCompatActivity() {
 
     private fun showLock(mode: LockView.Mode) {
         if (lockView != null) return
+        signInPrompt?.dismiss()
         val title = if (mode == LockView.Mode.SET) getString(R.string.lock_create_title, site.name) else site.name
         val v = LockView(this, lock, mode, title, accentColor(), repo.icons.load(site, 192)) { ok ->
             if (ok) hideLock()
@@ -305,6 +307,7 @@ class BrowserActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         refreshHandler.removeCallbacks(autoRefresh)
+        signInPrompt?.dismiss()
         if (::site.isInitialized && site.clearDataOnExit && isFinishing && ::webView.isInitialized) {
             webView.clearHistory()
             runCatching { clearSiteData(this, site) }
@@ -503,6 +506,7 @@ class BrowserActivity : AppCompatActivity() {
                 }
                 R.id.action_find -> showFindInPage()
                 R.id.action_print -> printPage()
+                R.id.action_sign_in_tab -> offerSignInTab()
                 R.id.action_lock_now -> { lock.lockNow(); showLock(LockView.Mode.UNLOCK) }
                 R.id.action_site_settings -> ShellHost.openSiteSettings?.invoke(this, site.id)
                 R.id.action_manager -> ShellHost.openManager?.invoke(this)
@@ -696,11 +700,29 @@ class BrowserActivity : AppCompatActivity() {
         }
     }
 
+    private fun offerSignInTab() {
+        if (isFinishing || lockView != null || signInPrompt != null) return
+        signInPrompt = AlertDialog.Builder(this)
+            .setTitle(R.string.sign_in_tab_title)
+            .setMessage(R.string.sign_in_tab_message)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.sign_in_tab_open) { _, _ ->
+                if (!SignInTab.launch(this, site.url.toUri())) toast(R.string.sign_in_tab_unavailable)
+            }
+            .setOnDismissListener { signInPrompt = null }
+            .show()
+    }
+
     /** Returns true when the URL was handled outside the WebView. */
     private fun handleUrl(uri: Uri, isMainFrame: Boolean = true): Boolean {
         val url = uri.toString()
         when (uri.scheme?.lowercase()) {
             "http", "https" -> {
+                if (isMainFrame && SignInTab.isGoogleSignIn(url)) {
+                    // The site's login must start in the tab because it has its own cookies and OAuth state.
+                    offerSignInTab()
+                    return true
+                }
                 if (isMainFrame && site.openExternalLinksOutside && !UrlUtils.isAllowed(url, site.url, site.allowedDomains)) {
                     openExternal(url)
                     return true

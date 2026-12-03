@@ -10,6 +10,7 @@ Webly gives site owners and Android users a way to package a website as a standa
 
 - Build, save, install, and update standalone APKs on your device.
 - Start from a preset or customize the icon, colors, allowed domains, navigation, WebView options, and site permissions.
+- Use the generated app's sign-in tab to continue on a site with your browser's signed-in session.
 - Organize sites with categories, search, sorting, and an activity log. Share or import site settings and check site availability.
 - Protect Webly and individual sites with a PIN and optional biometrics.
 - Back up and restore sites, icons, and the on-device key used to update generated apps. Keep exported backups private.

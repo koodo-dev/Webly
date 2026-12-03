@@ -20,6 +20,7 @@ uiautomator = "2.4.0"
 coroutines = "1.10.2"
 apksig = "9.4.1"
 biometric = "1.1.0"
+browser = "1.9.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -27,6 +28,7 @@ androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "a
 androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
+androidx-browser = { module = "androidx.browser:browser", version.ref = "browser" }
 apksig = { module = "com.android.tools.build:apksig", version.ref = "apksig" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "webkit" }
