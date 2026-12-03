@@ -162,10 +162,11 @@ fun SettingsScreen(repo: SiteRepository, settings: AppSettings, lock: LockManage
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconBubble(Icons.Outlined.AppShortcut)
                         Spacer(Modifier.width(14.dp))
-                        Column {
-                            Text(stringResource(R.string.app_icon), style = MaterialTheme.typography.bodyLarge)
-                            Text(stringResource(R.string.app_icon_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+                        TitleAndDescription(
+                            title = stringResource(R.string.app_icon),
+                            description = stringResource(R.string.app_icon_desc),
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                     Row(Modifier.fillMaxWidth().padding(top = WeblyDesign.gap), horizontalArrangement = Arrangement.SpaceEvenly) {
                         LauncherIconStyle.entries.forEach { style ->
@@ -303,10 +304,7 @@ fun ActionRow(title: String, icon: androidx.compose.ui.graphics.vector.ImageVect
     ) {
         IconBubble(icon)
         Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        TitleAndDescription(title, subtitle, modifier = Modifier.weight(1f))
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

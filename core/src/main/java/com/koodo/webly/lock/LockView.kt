@@ -106,7 +106,7 @@ class LockView(
             gravity = Gravity.CENTER
             setTextColor(ColorUtils.setAlphaComponent(Color.WHITE, 200))
         }
-        column.addView(message, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) })
+        column.addView(message, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         column.addView(dots, LinearLayout.LayoutParams(-1, dp(28)).apply { topMargin = dp(28); bottomMargin = dp(8) })
 
         // Keypad fills the remaining space, centred.

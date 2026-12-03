@@ -2,6 +2,7 @@ package com.koodo.webly
 
 import android.content.Intent
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToLog
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -327,5 +329,55 @@ class WeblyUiTest {
             waitForText(str(R.string.log_imported, site.name))
             TestUtils.screenshot("14_activity_log")
         }
+    }
+
+    @Test fun t8_arabicDescriptionsStayBelowTheirTitlesWithLargeText() {
+        val originalFontScale = TestUtils.shell("settings get system font_scale").trim().toFloatOrNull()
+        try {
+            TestUtils.shell("cmd locale set-app-locales ${context.packageName} --user 0 --locales ar")
+            TestUtils.shell("settings put system font_scale 1.3")
+            AppSettings.get(context).setTheme(AppTheme.LIGHT)
+            launchManager().use { scenario ->
+                compose.waitUntilAtLeastOneExists(hasTestTag("add_site"), 20_000)
+                scenario.onActivity { activity ->
+                    assertEquals("ar", activity.resources.configuration.locales[0].language)
+                    assertEquals(1.3f, activity.resources.configuration.fontScale, 0.01f)
+                }
+
+                compose.onNodeWithTag("open_settings").performClick()
+                compose.waitUntilAtLeastOneExists(hasTestTag("switch_app_lock"))
+                assertDescriptionGap(scenario, R.string.app_icon, R.string.app_icon_desc)
+                assertDescriptionGap(scenario, R.string.app_lock, R.string.app_lock_desc)
+                assertDescriptionGap(scenario, R.string.export_sites, R.string.export_desc)
+                assertDescriptionGap(scenario, R.string.import_sites, R.string.import_desc)
+                TestUtils.screenshot("16_arabic_settings_text_spacing")
+
+                compose.onNodeWithTag("nav_sites").performClick()
+                compose.onNodeWithTag("add_site").performClick()
+                compose.waitUntilAtLeastOneExists(hasTestTag("switch_site_lock"))
+                assertDescriptionGap(scenario, R.string.site_lock, R.string.site_lock_desc)
+                assertDescriptionGap(scenario, R.string.block_screenshots, R.string.block_screenshots_desc)
+                assertDescriptionGap(scenario, R.string.clear_on_exit, R.string.clear_on_exit_desc)
+                TestUtils.screenshot("17_arabic_editor_text_spacing")
+            }
+        } finally {
+            if (originalFontScale == null) TestUtils.shell("settings delete system font_scale")
+            else TestUtils.shell("settings put system font_scale $originalFontScale")
+            AppSettings.get(context).setTheme(AppTheme.SYSTEM)
+            TestUtils.shell("cmd locale set-app-locales ${context.packageName} --user 0 --locales en")
+        }
+    }
+
+    private fun assertDescriptionGap(scenario: ActivityScenario<MainActivity>, titleId: Int, descriptionId: Int) {
+        var title = ""
+        var description = ""
+        scenario.onActivity { activity ->
+            title = activity.getString(titleId)
+            description = activity.getString(descriptionId)
+        }
+        val descriptionNode = compose.onNodeWithText(description, useUnmergedTree = true).performScrollTo()
+        val titleBounds = compose.onNodeWithText(title, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val descriptionBounds = descriptionNode.getUnclippedBoundsInRoot()
+        assertTrue("Missing gap below $title", descriptionBounds.top - titleBounds.bottom >= 5.dp)
     }
 }

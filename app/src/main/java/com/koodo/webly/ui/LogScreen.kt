@@ -107,14 +107,13 @@ fun LogScreen(bottomBar: @Composable () -> Unit = {}) {
                             },
                         )
                         Spacer(Modifier.width(14.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(eventLabel(e.event, e.siteName), style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                DateUtils.getRelativeDateTimeString(context, e.time, DateUtils.MINUTE_IN_MILLIS, DateUtils.WEEK_IN_MILLIS, 0).toString(),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                        TitleAndDescription(
+                            title = eventLabel(e.event, e.siteName),
+                            description = DateUtils.getRelativeDateTimeString(
+                                context, e.time, DateUtils.MINUTE_IN_MILLIS, DateUtils.WEEK_IN_MILLIS, 0,
+                            ).toString(),
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
             }

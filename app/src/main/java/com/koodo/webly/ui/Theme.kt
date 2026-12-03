@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -40,6 +41,7 @@ object WeblyDesign {
     val small = 8.dp
     val chip = 4.dp
     val gap = 12.dp
+    val textGap = 6.dp
     val section = 24.dp
     val tile = 16.dp
     val compactIcon = 18.dp
@@ -50,9 +52,10 @@ object WeblyDesign {
     val gridMinimum = 148.dp
     val wordmarkWidth = 100.dp
     val splashMaxWidth = 360.dp
+    val splashCreditBottom = 34.dp
     val blueTint = Color(0xFFE2EEFF)
     val splashSignature = TextStyle(
-        fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 26.sp,
+        fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 23.sp, lineHeight = 30.sp,
     )
     val pill = CircleShape
     val sitePalette = listOf(
@@ -105,7 +108,14 @@ private fun style(size: Int, weight: FontWeight, line: Int) =
 private fun weblyType(arabic: Boolean): Typography {
     fun text(size: Int, weight: FontWeight, line: Int): TextStyle {
         val base = style(size, weight, line)
-        return if (arabic) base.copy(fontFamily = Tajawal, fontWeight = FontWeight.Bold) else base
+        return if (arabic) {
+            // Tajawal's marks can extend beyond its nominal ascent and descent.
+            base.copy(
+                fontFamily = Tajawal,
+                fontWeight = FontWeight.Bold,
+                platformStyle = PlatformTextStyle(includeFontPadding = true),
+            )
+        } else base
     }
     return Typography(
         displaySmall = text(34, FontWeight.ExtraBold, 44),

@@ -371,7 +371,7 @@ fun EditorScreen(repo: SiteRepository, siteId: String?, onClose: () -> Unit) {
                             modifier = Modifier.clip(WeblyDesign.pill).background(MaterialTheme.colorScheme.surfaceContainerLowest).padding(horizontal = 10.dp, vertical = 2.dp),
                         )
                     }
-                    Spacer(Modifier.size(6.dp))
+                    Spacer(Modifier.size(WeblyDesign.textGap))
                     Text(
                         if (installedVersion != null) stringResource(R.string.installed_version, installedVersion) + " · " + stringResource(R.string.apk_installed_hint)
                         else stringResource(R.string.apk_desc),

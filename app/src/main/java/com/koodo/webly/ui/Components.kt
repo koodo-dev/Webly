@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.koodo.webly.R
 
@@ -61,13 +62,28 @@ fun SectionTitle(text: String) {
 
 @Composable
 fun PageHeading(title: Int, subtitle: Int) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = WeblyDesign.page, vertical = WeblyDesign.tile)) {
-        Text(stringResource(title), style = MaterialTheme.typography.headlineLarge)
-        Text(
-            stringResource(subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    TitleAndDescription(
+        title = stringResource(title),
+        description = stringResource(subtitle),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = WeblyDesign.page, vertical = WeblyDesign.tile),
+        titleStyle = MaterialTheme.typography.headlineLarge,
+        descriptionStyle = MaterialTheme.typography.bodyMedium,
+    )
+}
+
+@Composable
+internal fun TitleAndDescription(
+    title: String,
+    description: String?,
+    modifier: Modifier = Modifier,
+    titleStyle: TextStyle = MaterialTheme.typography.bodyLarge,
+    descriptionStyle: TextStyle = MaterialTheme.typography.bodySmall,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(WeblyDesign.textGap)) {
+        Text(title, style = titleStyle)
+        if (description != null) {
+            Text(description, style = descriptionStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -130,10 +146,7 @@ fun SwitchRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) { IconBubble(icon); Spacer(Modifier.width(14.dp)) }
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        TitleAndDescription(title, subtitle, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(WeblyDesign.gap))
         Switch(checked = checked, onCheckedChange = onChange, modifier = if (tag != null) Modifier.testTag(tag) else Modifier)
     }

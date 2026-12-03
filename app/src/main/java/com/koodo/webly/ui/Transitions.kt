@@ -47,7 +47,7 @@ fun SplashScreen(onFinished: () -> Unit) {
             color = WeblyDesign.splashCaption,
             style = WeblyDesign.splashSignature,
             modifier = Modifier.align(Alignment.BottomCenter)
-                .navigationBarsPadding().padding(bottom = WeblyDesign.section),
+                .navigationBarsPadding().padding(bottom = WeblyDesign.splashCreditBottom),
         )
     }
 }
